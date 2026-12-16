@@ -46,38 +46,49 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:28px 0;color:#88
 <a class="social-tile" href="https://open.spotify.com/artist/4y5dKp5IpQmbifDJ4FzEuE" target="_blank" rel="noopener"><span class="social-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M5.2 9.2c4.7-1.4 10.4-.9 14 1.3M6.1 12.3c4-1.1 8.8-.6 11.9 1.3M7 15.2c3.2-.8 7.1-.4 9.7 1.1" fill="none" stroke="#07130b" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Spotify</strong><small>Sanatçı profili</small></span></a>
 </div></section>
 <section class="content container" id="muzikler"><div class="section-head"><div><div class="overline">LISTEN NOW</div><h2>Spotify <span>Music</span></h2></div><a class="section-link" href="https://open.spotify.com/artist/4y5dKp5IpQmbifDJ4FzEuE" target="_blank" rel="noopener">SPOTIFY'DA AÇ ↗</a></div><div class="spotify-panel"><iframe src="https://open.spotify.com/embed/artist/4y5dKp5IpQmbifDJ4FzEuE?utm_source=generator&theme=0" title="DJ FeroMeN Spotify sanatçı profili" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe></div></section>
+
+<style>
+.library-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.library-tools input,.library-tools select,.admin-panel input{background:#111118;border:1px solid #34343e;border-radius:10px;color:#fff;padding:12px 14px;min-width:0}.library-tools input{flex:1;min-width:190px}.library-tools select{min-width:145px}.music-player{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:15px;background:linear-gradient(110deg,#261019,#121218);border:1px solid #652331;border-radius:18px;padding:15px;margin-bottom:22px}.player-art{width:76px;height:76px;object-fit:cover;border-radius:10px}.player-meta small{color:#ff6c7a;font-size:9px;letter-spacing:2px;font-weight:800}.player-meta strong{display:block;margin:6px 0;font-size:14px}.player-meta span{color:#aaa;font-size:11px}.player-btn{border:0;border-radius:50%;width:48px;height:48px;background:#f3263a;color:white;font-size:20px;cursor:pointer}.library-count{font-size:11px;color:#999;margin:0 0 12px}.admin-panel{display:none;border:1px solid #4a3037;background:#111116;border-radius:16px;padding:18px;margin-top:20px}.admin-panel.open{display:block}.admin-panel form{display:flex;gap:8px;flex-wrap:wrap}.admin-panel input{flex:1}.admin-panel p{color:#aaa;font-size:11px;line-height:1.6}.stats-row{display:flex;gap:10px;flex-wrap:wrap}.stat{padding:12px 16px;border:1px solid #34343e;border-radius:12px;background:#15151b;min-width:130px}.stat b{display:block;font-size:22px;color:#ff6474}.stat span{font-size:10px;color:#aaa}@media(max-width:560px){.music-player{grid-template-columns:58px 1fr auto;gap:10px;padding:10px}.player-art{width:58px;height:58px}.player-btn{width:42px;height:42px}}
+</style>
 <section class="content container" id="videolar">
-<div class="section-head"><div><div class="overline">YOUTUBE'DAN CANLI AKIŞ</div><h2>En Yeni <span>Yayınlar</span></h2><p style="color:#999;font-size:12px;margin:9px 0 0">Yeni şarkılarını yüklediğinde burada otomatik görünür.</p></div><a class="section-link" href="https://www.youtube.com/@Djferomen/videos" target="_blank" rel="noopener">YOUTUBE'DA TÜMÜ ↗</a></div>
-<div class="live-feed-note" style="display:flex;align-items:center;gap:9px;margin:0 0 18px;padding:12px 15px;border:1px solid #34303a;border-radius:12px;background:#121117;color:#bdbbc5;font-size:11px"><span style="width:8px;height:8px;border-radius:50%;background:#25d366;box-shadow:0 0 12px #25d36688"></span><span>Otomatik YouTube senkronizasyonu açık · Son videolar kendi kapaklarıyla listelenir.</span><span id="feedUpdated" style="margin-left:auto;color:#888">Yükleniyor…</span></div>
-<div class="video-grid" id="youtubeVideos" aria-live="polite"><article class="video-card"><div class="video-info"><h3>YouTube yayınları yükleniyor…</h3><p>En yeni videolar hazırlanıyor.</p></div></article></div>
+<div class="section-head"><div><div class="overline">OFFICIAL RELEASES</div><h2>Müzik <span>Arşivi</span></h2><p style="color:#999;font-size:12px;margin:9px 0 0">YouTube kanalındaki yayınlar otomatik olarak burada listelenir.</p></div><a class="section-link" href="https://www.youtube.com/@djferomen/videos" target="_blank" rel="noopener">YOUTUBE ↗</a></div>
+<div class="music-player" id="musicPlayer" style="position:relative"><div id="playerFrame" style="position:absolute;inset:0;display:none"></div><img class="player-art" id="playerArt" src="dj-feromen-hero.png" alt="DJ FeroMeN"><div class="player-meta"><small>DJ FEROMEN PLAYER</small><strong id="playerTitle">Bir şarkı seç</strong><span id="playerSub">YouTube üzerinden dinle</span></div><button class="player-btn" id="playerToggle" aria-label="Oynat">▶</button></div>
+<div class="library-tools"><input id="songSearch" type="search" placeholder="Şarkı veya sanatçı ara…"><select id="songSort" aria-label="Sıralama"><option value="new">En yeni</option><option value="old">En eski</option><option value="az">A-Z</option></select></div>
+<p class="library-count" id="libraryCount">Arşiv yükleniyor…</p>
+<div class="video-grid" id="youtubeVideos" aria-live="polite"><article class="video-card"><div class="video-info"><h3>Yayınlar yükleniyor…</h3></div></article></div>
+<div class="admin-panel" id="adminPanel"><h3>Yerel yönetim araçları</h3><p>Bu panel bu tarayıcıda görüntülenen oynatıcı başlığını ve yerel ziyaret sayacını yönetir. Kalıcı ve herkese açık içerik değişikliği için GitHub'a yayın gerekir; buraya GitHub şifresi veya erişim anahtarı yazma.</p><div class="stats-row"><div class="stat"><b id="visitCount">—</b><span>Bu tarayıcıdaki ziyaret</span></div><div class="stat"><b id="clickCount">—</b><span>Bu tarayıcıdaki oynatma</span></div></div><form id="playerForm"><input id="playerCustomTitle" placeholder="Oynatıcı başlığı"><button class="button primary" type="submit">Başlığı kaydet</button></form></div>
+<p style="text-align:right;margin-top:18px"><button class="section-link" id="adminToggle" type="button" style="background:none;border:0;cursor:pointer">Yönetim araçları</button></p>
 </section>
 <script>
 (async function(){
- const grid=document.getElementById('youtubeVideos');
- const updated=document.getElementById('feedUpdated');
+ const grid=document.getElementById('youtubeVideos'), search=document.getElementById('songSearch'), sort=document.getElementById('songSort');
+ const count=document.getElementById('libraryCount'), playerTitle=document.getElementById('playerTitle'), playerArt=document.getElementById('playerArt'), playerSub=document.getElementById('playerSub'), playBtn=document.getElementById('playerToggle');
+ let videos=[], activeId=null, frame=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function render(items){
-  if(!Array.isArray(items)||!items.length){grid.innerHTML='<article class="video-card"><div class="video-info"><h3>Yeni yayınlar hazırlanıyor</h3><p>YouTube kanal akışı ilk kez eşitleniyor. Birkaç dakika sonra sayfayı yenile.</p></div></article>';return;}
-  grid.innerHTML=items.slice(0,24).map((v,i)=>{
-   const id=String(v.videoId||'');
-   if(!/^[A-Za-z0-9_-]{11}$/.test(id)) return '';
-   const title=esc(v.title||'DJ FeroMeN');
-   const date=v.published?new Date(v.published):null;
-   const dateText=date&&!isNaN(date)?date.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Yeni yayın';
-   const url='https://www.youtube.com/watch?v='+id;
-   return '<article class="video-card '+(i===0?'featured':'')+'" data-video="'+id+'"><a class="thumb" href="'+url+'" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="'+title+'" loading="'+(i<3?'eager':'lazy')+'"><span class="play">▶</span><span class="duration">'+(i===0?'EN YENİ YAYIN':'DJ FEROMEN')+'</span></a><div class="video-info"><h3>'+title+'</h3><p>DJ FeroMeN · '+dateText+'</p><a class="watch" href="'+url+'" target="_blank" rel="noopener">YouTube’da İzle ↗</a></div></article>';
-  }).join('');
+ const published=v=>v.published?new Date(v.published):new Date(0);
+ function choose(v){
+  activeId=v.videoId;playerTitle.textContent=v.title;playerArt.src='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg';playerSub.textContent='YouTube üzerinden oynatılıyor';
+  frame='<iframe title="DJ FeroMeN Player" src="https://www.youtube-nocookie.com/embed/'+v.videoId+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"></iframe>';
+  const holder=document.getElementById('playerFrame'); if(holder){holder.innerHTML=frame;holder.style.display='block';}
+  playBtn.textContent='Ⅱ';
+  localStorage.setItem('feromen_play_count',String(Number(localStorage.getItem('feromen_play_count')||0)+1));
+  updateStats();
  }
- async function load(){
-  try{
-   const r=await fetch('./videos.json?ts='+Date.now(),{cache:'no-store'});
-   if(!r.ok) throw new Error('feed unavailable');
-   const data=await r.json();render(data.videos||data);
-   updated.textContent=data.updatedAt?'Son kontrol: '+new Date(data.updatedAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'Otomatik güncel';
-  }catch(e){updated.textContent='Akış yenilenemedi';}
+ function render(){
+  const q=search.value.trim().toLocaleLowerCase('tr-TR');let list=videos.filter(v=>(v.title||'').toLocaleLowerCase('tr-TR').includes(q));
+  if(sort.value==='old')list.reverse();if(sort.value==='az')list.sort((a,b)=>(a.title||'').localeCompare(b.title||'','tr'));
+  count.textContent=list.length+' yayın gösteriliyor · Toplam '+videos.length+' kayıt';
+  grid.innerHTML=list.map((v,i)=>{const id=String(v.videoId||'');if(!/^[A-Za-z0-9_-]{11}$/.test(id))return '';const title=esc(v.title);const d=published(v);const date=d.getTime()?d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}):'Yayın tarihi';return '<article class="video-card '+(i===0?'featured':'')+'"><button class="thumb" data-play="'+id+'" style="width:100%;border:0;padding:0;cursor:pointer"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="'+title+'" loading="lazy"><span class="play">▶</span><span class="duration">'+(i===0?'SON YAYIN':'DJ FEROMEN')+'</span></button><div class="video-info"><h3>'+title+'</h3><p>DJ FeroMeN · '+date+'</p><button class="watch" data-play="'+id+'" style="background:none;border:0;cursor:pointer">▶ Dinle</button> <a class="watch" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">YouTube ↗</a></div></article>'}).join('');
  }
- await load();
- setInterval(load,5*60*1000);
+ function updateStats(){document.getElementById('visitCount').textContent=localStorage.getItem('feromen_visits')||'1';document.getElementById('clickCount').textContent=localStorage.getItem('feromen_play_count')||'0'}
+ localStorage.setItem('feromen_visits',String(Number(localStorage.getItem('feromen_visits')||0)+1));updateStats();
+ const r=await fetch('./videos.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const data=await r.json();videos=data.videos||[];videos.sort((a,b)=>published(b)-published(a));render()}else{count.textContent='YouTube arşivi şu anda yüklenemedi.'}
+ search.addEventListener('input',render);sort.addEventListener('change',render);
+ grid.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){const v=videos.find(x=>x.videoId===b.dataset.play);if(v)choose(v)}});
+ playBtn.addEventListener('click',()=>{if(activeId){const v=videos.find(x=>x.videoId===activeId);if(v)choose(v)}else if(videos[0])choose(videos[0])});
+ document.getElementById('adminToggle').addEventListener('click',()=>document.getElementById('adminPanel').classList.toggle('open'));
+ document.getElementById('playerForm').addEventListener('submit',e=>{e.preventDefault();const val=document.getElementById('playerCustomTitle').value.trim();if(val){playerTitle.textContent=val;localStorage.setItem('feromen_player_title',val)}});
+ const saved=localStorage.getItem('feromen_player_title');if(saved)playerTitle.textContent=saved;
 })();
 </script>
 <section class="content container" id="hakkimda"><div class="about-panel"><img class="about-avatar" src="dj-feromen-hero.png" alt="DJ FeroMeN"><div><div class="overline">ABOUT THE ARTIST</div><h2>DJ FeroMeN <span style="color:var(--red)">Official</span></h2><p>DJ FeroMeN imzasıyla hazırlanan remixler, cover çalışmaları ve resmi video klipler. En yeni müzik yayınlarını ve duyuruları takip et.</p></div></div></section>
