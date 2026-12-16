@@ -64,5 +64,6 @@ jobs:
             echo "No new YouTube uploads."
           else
             git commit -m "Sync latest DJ FeroMeN YouTube uploads"
+            git pull --rebase origin main
             git push
           fi
