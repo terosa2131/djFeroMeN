@@ -40,10 +40,20 @@ jobs:
                   "published": entry.findtext("atom:published", default="", namespaces=ns),
                   "url": f"https://www.youtube.com/watch?v={vid}"
               })
-          payload = {"channelId": channel_id, "updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "videos": videos}
+          try:
+              with open("videos.json", encoding="utf-8") as f:
+                  previous = json.load(f).get("videos", [])
+          except (FileNotFoundError, ValueError):
+              previous = []
+          merged = {v.get("videoId"): v for v in previous if v.get("videoId")}
+          for v in videos:
+              merged[v["videoId"]] = v
+          all_videos = list(merged.values())
+          all_videos.sort(key=lambda v: v.get("published") or "0000", reverse=True)
+          payload = {"channelId": channel_id, "updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "videos": all_videos[:100]}
           with open("videos.json", "w", encoding="utf-8") as f:
               json.dump(payload, f, ensure_ascii=False, indent=2)
-          print(f"Saved {len(videos)} recent uploads")
+          print(f"Saved {len(videos)} latest uploads; {len(payload['videos'])} total archived videos")
           PY
       - name: Publish updated feed
         run: |
