@@ -25,9 +25,39 @@ footer{border-top:1px solid #2a2525;padding:30px 0}.footer{display:flex;justify-
 @media(max-width:900px){.shell{width:calc(100% - 42px)}.links{gap:18px}.hero{min-height:620px}.hero-image{width:60%}.hero h1{font-size:clamp(78px,13vw,125px)}.releases{grid-template-columns:repeat(3,1fr)}.stream-layout{gap:30px}}
 @media(max-width:650px){.shell{width:calc(100% - 34px)}.nav{height:70px}.links{display:none;position:absolute;top:70px;left:0;right:0;padding:24px;background:#0e0d0d;flex-direction:column;border-bottom:1px solid #333}.links.open{display:flex}.menu{display:block}.nav-end small,.nav-button{display:none}.hero{display:block;min-height:0;padding:65px 0 35px}.hero-copy{padding:0 0 30px}.hero h1{font-size:clamp(78px,21vw,124px);margin:26px 0}.hero-copy p{font-size:12px;max-width:360px}.hero-image{position:relative;width:100%;height:370px;margin-top:-5px}.hero-image:before{background:linear-gradient(0deg,#080808 0%,transparent 45%),linear-gradient(180deg,#080808 0%,transparent 28%)}.hero-image img{object-position:center 30%}.hero-number{right:20px;top:10px;font-size:100px}.hero-index{right:12px;bottom:20px}.hero-foot{margin-top:35px}.section{padding:72px 0}.section-head{align-items:flex-start;flex-direction:column}.latest{grid-template-columns:1fr}.latest-art{min-height:230px}.latest-art:after{background:linear-gradient(0deg,#111,transparent 55%)}.latest-copy{padding:28px}.latest-copy h3{font-size:42px}.archive-bar{align-items:flex-start;flex-direction:column}.filters{width:100%}.filters input{flex:1;width:50%}.releases{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.release-info{padding:12px}.release-info h3{font-size:14px;min-height:52px}.stream-layout{grid-template-columns:1fr;gap:28px}.spotify iframe{height:330px}.about{grid-template-columns:1fr;gap:25px}.about-art{font-size:110px}.about-copy h2{font-size:40px}.ticker-track{animation-duration:25s}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* Welcome intro */
+#welcome-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#3a0912 0%,#14080b 38%,#050505 78%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#welcome-screen.dismissed{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-close{position:absolute;top:24px;right:26px;width:46px;height:46px;border:1px solid #ffffff55;background:#ffffff0a;color:#fff;font-size:25px;line-height:1;cursor:pointer;transition:.2s}
+.welcome-close:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg)}
+.welcome-content{text-align:center;position:relative;max-width:700px;width:100%;animation:welcomeRise .8s ease both}
+.welcome-mark{font:900 clamp(62px,12vw,118px)/.82 'Barlow Condensed';letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 12px 55px #e51e3640}
+.welcome-mark span{color:var(--red);display:block}
+.welcome-line{width:76px;height:2px;background:var(--red);margin:30px auto 24px;box-shadow:0 0 24px #e51e36}
+.welcome-title{font:800 13px Manrope,sans-serif;letter-spacing:5px;text-transform:uppercase;color:#f4f1ed}
+.welcome-sub{margin:12px 0 0;color:#a9a0a0;font-size:10px;letter-spacing:2.5px;text-transform:uppercase}
+.welcome-hint{margin-top:54px;color:#777;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+.welcome-hint b{color:#f15b6c;font-size:15px;vertical-align:-1px;margin-left:7px}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.welcome-close{top:17px;right:17px;width:42px;height:42px}.welcome-title{font-size:11px;letter-spacing:3px}.welcome-sub{font-size:8px;letter-spacing:1.5px}.welcome-hint{margin-top:42px}}
+@media(prefers-reduced-motion:reduce){#welcome-screen,.welcome-content,.welcome-close{transition:none;animation:none}}
+
 </style>
 </head>
 <body>
+
+<div id="welcome-screen" role="dialog" aria-modal="true" aria-label="DJ FeroMeN hoş geldiniz">
+<button class="welcome-close" id="welcome-close" aria-label="Karşılama ekranını kapat" title="Kapat">×</button>
+<div class="welcome-content">
+<div class="welcome-mark">DJ <span>FeroMeN</span></div>
+<div class="welcome-line"></div>
+<div class="welcome-title">Hoş Geldiniz</div>
+<p class="welcome-sub">Resmî sanatçı web sitesine hoş geldin</p>
+<div class="welcome-hint">Siteye geçmek için kapat <b>×</b></div>
+</div>
+</div>
+
 <header><div class="shell nav">
 <a class="brand" href="#home">DJ <span>FeroMeN</span><small>OFFICIAL ARTIST WEBSITE</small></a>
 <button class="menu" id="menu" aria-label="Menüyü aç">☰</button>
@@ -57,6 +87,14 @@ footer{border-top:1px solid #2a2525;padding:30px 0}.footer{display:flex;justify-
 <div id="modal" aria-hidden="true"><div class="modal-inner"><button class="close" id="close">CLOSE ✕</button><div id="video"></div></div></div>
 <script>
 (function(){
+
+ // İlk giriş karşılama ekranı: kapatıldıktan sonra aynı tarayıcıda tekrar gösterilmez.
+ const welcome=document.getElementById('welcome-screen');
+ const welcomeClose=document.getElementById('welcome-close');
+ try{if(localStorage.getItem('djferomen-welcome-seen')==='1')welcome.classList.add('dismissed')}catch(e){}
+ function dismissWelcome(){welcome.classList.add('dismissed');try{localStorage.setItem('djferomen-welcome-seen','1')}catch(e){}}
+ welcomeClose.addEventListener('click',dismissWelcome);
+
  const grid=document.getElementById('releasesGrid'),search=document.getElementById('search'),sort=document.getElementById('sort'),count=document.getElementById('archiveCount'),modal=document.getElementById('modal'),video=document.getElementById('video');let items=[],featured=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const date=v=>v.published?new Date(v.published):new Date(0);
