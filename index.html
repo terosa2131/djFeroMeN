@@ -28,7 +28,7 @@ footer{border-top:1px solid #2a2525;padding:30px 0}.footer{display:flex;justify-
 
 /* Welcome intro */
 #welcome-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#3a0912 0%,#14080b 38%,#050505 78%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
-#welcome-screen.dismissed{opacity:0;visibility:hidden;pointer-events:none}
+#welcome-screen.dismissed{opacity:0;visibility:hidden;pointer-events:none;display:none!important}
 .welcome-close{position:absolute;top:24px;right:26px;width:46px;height:46px;border:1px solid #ffffff55;background:#ffffff0a;color:#fff;font-size:25px;line-height:1;cursor:pointer;transition:.2s}
 .welcome-close:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg)}
 .welcome-content{text-align:center;position:relative;max-width:700px;width:100%;animation:welcomeRise .8s ease both}
@@ -48,7 +48,7 @@ footer{border-top:1px solid #2a2525;padding:30px 0}.footer{display:flex;justify-
 <body>
 
 <div id="welcome-screen" role="dialog" aria-modal="true" aria-label="DJ FeroMeN hoş geldiniz">
-<button class="welcome-close" id="welcome-close" aria-label="Karşılama ekranını kapat" title="Kapat">×</button>
+<button type="button" class="welcome-close" id="welcome-close" aria-label="Karşılama ekranını kapat" title="Kapat" onclick="window.hideWelcomeScreen && window.hideWelcomeScreen()">×</button>
 <div class="welcome-content">
 <div class="welcome-mark">DJ <span>FeroMeN</span></div>
 <div class="welcome-line"></div>
@@ -104,6 +104,22 @@ footer{border-top:1px solid #2a2525;padding:30px 0}.footer{display:flex;justify-
  fetch('./videos.json?ts='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(data=>{items=(data.videos||[]).filter(v=>/^[A-Za-z0-9_-]{11}$/.test(String(v.videoId||''))).sort((a,b)=>date(b)-date(a));if(items.length){const v=items[0];featured=v.videoId;document.getElementById('latestTitle').textContent=v.title;document.getElementById('latestImage').src='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg';document.getElementById('latestDate').textContent='DJ FeroMeN · '+date(v).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});document.getElementById('latestUrl').href=v.url||('https://www.youtube.com/watch?v='+v.videoId)}render()}).catch(()=>{count.textContent='Yayın arşivi şu anda yüklenemedi.';grid.innerHTML=''});
  search.addEventListener('input',render);sort.addEventListener('change',render);grid.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play)});document.getElementById('latestPlay').addEventListener('click',()=>{if(featured)play(featured)});
  document.getElementById('close').addEventListener('click',stop);modal.addEventListener('click',e=>{if(e.target===modal)stop()});document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});document.getElementById('menu').addEventListener('click',()=>document.getElementById('links').classList.toggle('open'));document.querySelectorAll('#links a').forEach(a=>a.addEventListener('click',()=>document.getElementById('links').classList.remove('open')));
+})();
+</script>
+<script>
+(function(){
+  var screen=document.getElementById('welcome-screen');
+  if(!screen)return;
+  window.hideWelcomeScreen=function(){
+    screen.classList.add('dismissed');
+    screen.style.display='none';
+    screen.setAttribute('aria-hidden','true');
+    try{localStorage.setItem('djferomen-welcome-seen','1')}catch(e){}
+  };
+  try{if(localStorage.getItem('djferomen-welcome-seen')==='1')window.hideWelcomeScreen()}catch(e){}
+  var close=document.getElementById('welcome-close');
+  if(close)close.addEventListener('click',window.hideWelcomeScreen);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')window.hideWelcomeScreen()});
 })();
 </script>
 </body></html>
