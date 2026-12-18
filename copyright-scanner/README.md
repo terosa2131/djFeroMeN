@@ -26,7 +26,7 @@ https://terosa2131.github.io/djFeroMeN/copyright-scanner/
 API key bu ziyaretçinin tarayıcısının yerel depolamasında tutulur; GitHub deposuna yazılmaz. Anahtarı mutlaka referrer ve API bazında kısıtlayın.
 
 ## Kota notu
-Multi-Probe derinliği 2 veya 3 seçilebilir. Tarama bir ana video ayrıntı isteğine ek olarak iki veya üç `search.list` çağrısı ve bulunan sonuçlar için bir `videos.list` çağrısı yapabilir. YouTube Data API `search.list` çağrısının kota maliyeti yüksektir; gereksiz tekrar taramalarından kaçının. Önbellek yedi gün aynı video/ülke kombinasyonundaki önceki raporu saklar; `Yeniden tara` yeni istek gönderir.
+Multi-Probe derinliği 2 veya 3 seçilebilir. Her tarama iki veya üç `search.list` çağrısı ve video ayrıntıları için `videos.list` çağrısı yapabilir. YouTube'un güncel varsayılan kotasında `search.list` için ayrı bir günlük 100 çağrı sınırı bulunur; dolayısıyla üç sorgulu derinlikte teorik olarak yaklaşık 33 tam tarama bu arama kotasını tüketebilir. Güncel sınırı Google Cloud Console'dan kontrol edin; gereksiz tekrar taramalarından kaçının. Önbellek yedi gün aynı video/ülke kombinasyonundaki önceki raporu saklar; `Yeniden tara` yeni istek gönderir.
 
 ## Telif ve Content ID sınırları
 Bu uygulama YouTube Content ID özel referans veritabanına, claim/asset paneline veya hak sahibinin gelir politikası verisine doğrudan erişmez. YouTube Data API'deki:
