@@ -1,4 +1,4 @@
-# DJ FeroMeN Copyright Scanner — v0.2.0
+# DJ FeroMeN Copyright Scanner — v0.3.0
 
 DJ FeroMeN için özgün siyah/kırmızı arayüzlü, Türkçe ve mobil uyumlu web uygulaması. MuteCheck'teki URL arama, şarkı arama, benzer video karşılaştırma ve ülke kontrolü iş akışlarından esinlenir; tasarım ve kod özgündür.
 
@@ -16,7 +16,7 @@ https://terosa2131.github.io/djFeroMeN/copyright-scanner/
 
 ## Dağıtım dosyaları
 - index.html: küçük yükleyici sayfa.
-- app-payload.txt, app-payload-2.txt, app-payload-3.txt: sıkıştırılmış uygulama paketinin üç parçası.
+- app-payload.txt, app-payload-2.txt, app-payload-3.txt ve app-payload-4.txt: sıkıştırılmış uygulama paketinin dört parçası.
 - .nojekyll: GitHub Pages'in klasörü Jekyll işleminden geçirmesini engeller.
 
 ## YouTube Data API anahtarı
