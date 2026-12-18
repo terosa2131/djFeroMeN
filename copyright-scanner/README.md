@@ -9,14 +9,14 @@ https://terosa2131.github.io/djFeroMeN/copyright-scanner/
 - YouTube, youtu.be, Shorts, Live, Embed ve YouTube Music bağlantılarını tanıma.
 - API anahtarı olmadan URL ile temel oEmbed önizlemesi.
 - YouTube Data API v3 ile şarkı adı veya URL üzerinden arama.
-- En fazla beş ilişkili videoyu karşılaştırma.
+- En fazla beş ilişkili videoyu karşılaştırma; lisans ve Content Partner alanları eksikse ayrı API çağrısıyla yeniden sorgulama.
 - Video lisans beyanı, Content Partner / licensedContent işareti ve video bazlı ülke kısıtlarını görüntüleme.
-- Ülke seçimi, tarama geçmişi, kişisel kütüphane, TXT raporu ve panoya kopyalama.
+- Ülke seçimi, tarama geçmişi, kişisel kütüphane, TXT raporu ve panoya kopyalama. Benzer videolardaki Content Partner işaretleri toplu özetlenir.
 - Tarama verileri ve API anahtarı ziyaretçinin kendi tarayıcısında tutulur.
 
 ## Dağıtım dosyaları
 - index.html: küçük yükleyici sayfa.
-- app-payload.txt, app-payload-2.txt, app-payload-3.txt ve app-payload-4.txt: sıkıştırılmış uygulama paketinin dört parçası.
+- app-payload.txt, app-payload-2.txt ve app-payload-3.txt: sıkıştırılmış uygulama paketinin üç parçası.
 - .nojekyll: GitHub Pages'in klasörü Jekyll işleminden geçirmesini engeller.
 
 ## YouTube Data API anahtarı
