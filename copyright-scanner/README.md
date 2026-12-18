@@ -1,21 +1,26 @@
 # DJ FeroMeN Copyright Scanner — v0.2.0
 
-Turkish responsive single-page web app, designed for DJ FeroMeN with an original black/red interface and workflow inspired by MuteCheck.
+DJ FeroMeN için özgün siyah/kırmızı arayüzlü, Türkçe ve mobil uyumlu web uygulaması. MuteCheck'teki URL arama, şarkı arama, benzer video karşılaştırma ve ülke kontrolü iş akışlarından esinlenir; tasarım ve kod özgündür.
 
-## Open
+## Yayın adresi
 https://terosa2131.github.io/djFeroMeN/copyright-scanner/
 
-## Features
-- YouTube, youtu.be, Shorts, Live, Embed and YouTube Music URL parsing.
-- Basic YouTube oEmbed preview without an API key.
-- Search by song name or URL through YouTube Data API v3.
-- Compare up to five related public videos.
-- Inspect video license, Content Partner / licensedContent flag and video-level region restrictions.
-- Target country, local scan history, personal library, TXT report and copy report.
-- Data is stored locally in the visitor's browser.
+## Özellikler
+- YouTube, youtu.be, Shorts, Live, Embed ve YouTube Music bağlantılarını tanıma.
+- API anahtarı olmadan URL ile temel oEmbed önizlemesi.
+- YouTube Data API v3 ile şarkı adı veya URL üzerinden arama.
+- En fazla beş ilişkili videoyu karşılaştırma.
+- Video lisans beyanı, Content Partner / licensedContent işareti ve video bazlı ülke kısıtlarını görüntüleme.
+- Ülke seçimi, tarama geçmişi, kişisel kütüphane, TXT raporu ve panoya kopyalama.
+- Tarama verileri ve API anahtarı ziyaretçinin kendi tarayıcısında tutulur.
 
-## API key
-Enable YouTube Data API v3 in Google Cloud Console and create an API key. Restrict it by HTTP referrer to your GitHub Pages domain and optionally localhost; restrict APIs to YouTube Data API v3 only. Add it under Settings in the app. Never share the key in chat.
+## Dağıtım dosyaları
+- index.html: küçük yükleyici sayfa.
+- app-payload.txt, app-payload-2.txt, app-payload-3.txt: sıkıştırılmış uygulama paketinin üç parçası.
+- .nojekyll: GitHub Pages'in klasörü Jekyll işleminden geçirmesini engeller.
 
-## Copyright / Content ID limits
-The app does not access the private YouTube Content ID database or YouTube Studio claims. status.license, contentDetails.licensedContent and contentDetails.regionRestriction are video-level signals returned by YouTube's public API. They do not prove a Content ID match for a particular song, identify every rights holder or establish permission to publish. Verify in YouTube Studio and with license documents.
+## YouTube Data API anahtarı
+Google Cloud Console'da YouTube Data API v3'ü etkinleştirip API anahtarı oluşturun. Anahtarı HTTP referrer kısıtlamasıyla yalnızca bu GitHub Pages alan adına ve gerekiyorsa localhost'a açın; API kısıtını yalnızca YouTube Data API v3 ile sınırlandırın. Ardından uygulamadaki Ayarlar bölümüne girin. API anahtarını kimseyle paylaşmayın.
+
+## Önemli telif sınırı
+Bu uygulama YouTube Content ID veritabanına veya YouTube Studio'daki hak talepleri ekranına erişmez. status.license, contentDetails.licensedContent ve contentDetails.regionRestriction YouTube'un kamuya açık video kaynağında döndürebildiği video düzeyi sinyallerdir. Bunlar videodaki belirli bir şarkının Content ID eşleşmesini, bütün hak sahiplerini veya yayın iznini kanıtlamaz. Kesin kontrol için YouTube Studio ve hak sahibinden alınmış lisans belgeleri gerekir.
