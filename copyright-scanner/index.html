@@ -1,30 +1,45 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090d"><title>DJ FeroMeN Copyright Scanner</title><style>body{margin:0;background:#09090d;color:#eee;font:14px Arial,sans-serif;display:grid;min-height:100vh;place-items:center}.box{max-width:560px;padding:30px;text-align:center;border:1px solid #333;border-radius:18px;background:#15151d}.spin{width:28px;height:28px;border:3px solid #444;border-top-color:#ef4554;border-radius:50%;margin:18px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style></head>
-<body><div class="box"><div style="color:#ff6976;font-weight:800;letter-spacing:2px">DJ FeroMeN</div><h2>Copyright Scanner yükleniyor</h2><div class="spin"></div><small>Geliştirilmiş tarama motoru hazırlanıyor…</small></div>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0e">
+<title>DJ FeroMeN | Copyright Scanner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09090e;color:#f6f6f8;font:15px Arial,sans-serif}.card{width:min(520px,calc(100% - 32px));padding:34px;border:1px solid #30303a;border-radius:20px;background:#13131b;text-align:center;box-shadow:0 24px 80px #0008}.logo{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:15px;background:linear-gradient(145deg,#ff6875,#b91934);font-size:25px;font-weight:800}.muted{color:#a1a1ad;line-height:1.6}.spin{width:30px;height:30px;margin:22px auto;border:3px solid #444;border-top-color:#f04b5b;border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card" id="loader">
+<div class="logo">F</div>
+<h2>DJ FeroMeN Copyright Scanner</h2>
+<p class="muted">Müzik araştırma platformu hazırlanıyor…</p>
+<div class="spin"></div>
+<small class="muted">Sürüm 1.0.0 · Güvenli paket yüklemesi</small>
+</div>
 <script>
-function patchApp(html){
-  const apiPatch=`async function apiVideosPart(ids,key,part){if(!ids.length)return[];const u=new URL('https://www.googleapis.com/youtube/v3/videos');u.searchParams.set('part',part);u.searchParams.set('id',ids.join(','));u.searchParams.set('key',key);return (await getJSON(u)).items||[]}
-async function apiVideos(ids,key){if(!ids.length)return[];let items=await apiVideosPart(ids,key,'snippet,status,contentDetails');const missingStatus=items.filter(v=>!v.status||!Object.prototype.hasOwnProperty.call(v.status,'license')).map(v=>v.id);const missingDetails=items.filter(v=>!v.contentDetails||!Object.prototype.hasOwnProperty.call(v.contentDetails,'licensedContent')).map(v=>v.id);const [statuses,details]=await Promise.all([missingStatus.length?apiVideosPart(missingStatus,key,'status'):Promise.resolve([]),missingDetails.length?apiVideosPart(missingDetails,key,'contentDetails'):Promise.resolve([])]);const sm=new Map(statuses.map(v=>[v.id,v.status||{}]));const dm=new Map(details.map(v=>[v.id,v.contentDetails||{}]));return items.map(v=>({...v,status:{...(v.status||{}),...(sm.get(v.id)||{})},contentDetails:{...(v.contentDetails||{}),...(dm.get(v.id)||{})}}))}
-async function apiSearch(q,key,region='TR'){const u=new URL('https://www.googleapis.com/youtube/v3/search');u.searchParams.set('part','snippet');u.searchParams.set('type','video');u.searchParams.set('maxResults','10');u.searchParams.set('order','relevance');u.searchParams.set('regionCode',region);u.searchParams.set('q',q);u.searchParams.set('key',key);return (await getJSON(u)).items||[]}`;
-  const apiRe=/async function apiVideos\(ids,key\)\{[\s\S]*?\}\nasync function apiSearch\([^\n]+\}\n/;
-  if(!apiRe.test(html))throw new Error('API fonksiyon bloğu bulunamadı; güvenli güncelleme iptal edildi.');
-  html=html.replace(apiRe,apiPatch+'\n');
-  const regionPatch=`function regionMessage(v,code){const rr=v.contentDetails?.regionRestriction;if(!rr)return{state:'not-listed',text:'YouTube API bu video için regionRestriction nesnesi döndürmedi. Bu, açık bir video-bazlı ülke listesi bulunmadığı anlamına gelir; müzik eserinin veya Content ID talebinin coğrafi politikasını göstermez.'};if(Array.isArray(rr.blocked)){const hit=rr.blocked.includes(code);return{state:hit?'blocked':'listed-ok',text:hit?\x60\${countryNames[code]||code} (\${code}) bu videonun engelli ülke listesinde.\x60:\x60\${countryNames[code]||code} engelli ülke listesinde görünmüyor. API engelli ülkeler: \${rr.blocked.map(x=>countryNames[x]||x).join(', ')||'Yok'}.\x60}}if(Array.isArray(rr.allowed)){const hit=rr.allowed.includes(code);return{state:hit?'listed-ok':'blocked',text:hit?\x60\${countryNames[code]||code} (\${code}) izin verilen ülke listesinde.\x60:\x60\${countryNames[code]||code} (\${code}) izin verilen ülke listesinde yok; bu video bu ülkede kısıtlı olabilir.\x60}}return{state:'unknown',text:'YouTube API bölge kısıtlaması alanını tanımlı biçimde döndürmedi.'}}`;
-  const regionRe=/function regionMessage\(v,code\)\{[^\n]+\}\n/;
-  if(!regionRe.test(html))throw new Error('Bölge kontrolü bulunamadı.');
-  html=html.replace(regionRe,regionPatch+'\n');
-  const summary=`function probeSummary(probes){const withFlag=probes.filter(v=>v.contentDetails&&Object.prototype.hasOwnProperty.call(v.contentDetails,'licensedContent'));const flagged=withFlag.filter(v=>v.contentDetails.licensedContent===true);if(flagged.length)return check('!','Benzer videolarda Content Partner sinyali',\x60\${probes.length} ilişkili videodan \${flagged.length} tanesinde licensedContent=true döndü. Bu videolar için partner talebi sinyali vardır; eşleşmenin senin incelediğin şarkıyla aynı olduğunu kanıtlamaz. Başlıkları ve sürümleri tek tek karşılaştır.\x60,\x60\${flagged.length} / \${probes.length} işaretli\x60,'warn');if(withFlag.length)return check('✓','Benzer videolarda Content Partner sinyali',\x60\${withFlag.length} ilişkili videoda alan kontrol edildi; hiçbirinde true dönmedi. Bu, Content ID talebi yok demek değildir.\x60,\x600 / \${withFlag.length} işaretli\x60,'ok');return check('?','Benzer videolarda Content Partner sinyali',probes.length?\x60\${probes.length} ilişkili video bulundu ancak API licensedContent alanını döndürmedi.\x60:'Benzer video bulunamadı; API anahtarı, kota ve arama sorgusu kontrol edilmeli.','Veri yok','warn')}`;
-  html=html.replace('function buildReport(',summary+'\nfunction buildReport(');
-  html=html.replace("checks.push(check('!','Content ID sonucu'", "checks.push(probeSummary(probes));checks.push(check('!','Content ID sonucu'");
-  html=html.replace("'Belirsiz',rr.state==='blocked'?'bad'", "rr.state==='not-listed'?'Kural listelenmedi':'Belirsiz',rr.state==='blocked'?'bad'");
-  const probePatch=`function renderProbes(items){$('#probe-count').textContent=\x60\${items.length} video\x60;if(!items.length){$('#probes').innerHTML='<div class="empty">İlgili video bulunamadı. API anahtarını, kotayı ve arama başlığını kontrol et. Bu, telifsiz olduğu anlamına gelmez.</div>';return}$('#probes').innerHTML=items.map(v=>{let license=v.status?.license==='creativeCommon'?'Video beyanı: CC BY':v.status?.license==='youtube'?'Video beyanı: Standart YouTube':'Lisans alanı dönmedi';let partner=v.contentDetails?.licensedContent===true?' · Partner talep sinyali: VAR':v.contentDetails?.licensedContent===false?' · Partner sinyali: false':' · Partner alanı: yok';let rr=v.contentDetails?.regionRestriction;let region=rr?.blocked?\x60 · \${rr.blocked.length} ülke engelli\x60:rr?.allowed?\x60 · \${rr.allowed.length} ülke izinli\x60:'';const id=v.id;return \x60<a class="probe" href="https://www.youtube.com/watch?v=\${encodeURIComponent(id)}" target="_blank" rel="noopener"><img src="\${esc(v.snippet?.thumbnails?.medium?.url||\x60https://i.ytimg.com/vi/\${id}/mqdefault.jpg\x60)}" alt=""><span class="probe-copy"><b>\${esc(v.snippet?.title||'YouTube videosu')}</b><small>\${esc(v.snippet?.channelTitle||'')}<br>\${esc(license+partner+region)}</small></span><span class="probe-tag">AÇ ↗</span></a>\x60}).join('')}`;
-  const probeRe=/function renderProbes\(items\)\{[\s\S]*?\}\nfunction reportText/;
-  if(!probeRe.test(html))throw new Error('Benzer video kartları bulunamadı.');
-  html=html.replace(probeRe,probePatch+'\nfunction reportText');
-  html=html.replace("else checks.push(check('?','Video lisans beyanı','Lisans alanı alınamadı veya API yanıtında bulunmuyor.','Bilinmiyor','warn'))", "else checks.push(check('?','Video lisans beyanı','YouTube başlık ve kanal bilgisini döndürdü ancak status.license alanını döndürmedi. Ayrı status isteği de yapıldı; bu videoda lisans beyanı doğrulanamadı.','Alan dönmedi','warn'))");
-  html=html.replace("else checks.push(check('?','YouTube Content Partner sinyali','Bu alan API yanıtında bulunmuyor.','Bilinmiyor','warn'))", "else checks.push(check('?','YouTube Content Partner sinyali','API bu videonun contentDetails alanında licensedContent bilgisini döndürmedi; ayrı contentDetails isteği de yapıldı.','Alan dönmedi','warn'))");
-  html=html.replace("else checks.push(check('✓','Başlık / açıklama taraması','Yaygın cover, remix, karaoke veya edit ifadeleri bulunmadı. Bu, telifsiz olduğu anlamına gelmez.','Belirgin ipucu yok','ok'))", "else checks.push(check('✓','Başlık / açıklama taraması','Başlık ve açıklamada yaygın cover, remix, karaoke, slowed veya edit ifadeleri bulunmadı. Bu kontrol sesi dinlemez ve telifsiz olduğunu kanıtlamaz.','Metinsel ipucu yok','ok'))");
-  return html;
-}
-(async()=>{try{const names=['app-payload.txt','app-payload-2.txt','app-payload-3.txt'];const parts=await Promise.all(names.map(async n=>{const r=await fetch('./'+n);if(!r.ok)throw new Error(n+' yüklenemedi');return(await r.text()).trim()}));const raw=atob(parts.join(''));const data=Uint8Array.from(raw,c=>c.charCodeAt(0));if(!('DecompressionStream'in window))throw new Error('Güncel tarayıcı gerekir.');const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));let html=await new Response(stream).text();html=patchApp(html);document.open();document.write(html);document.close()}catch(e){document.querySelector('.box').innerHTML='<h2>Yükleme tamamlanamadı</h2><p>'+String(e.message||e)+'</p>'}})();
-</script></body></html>
+(async()=>{
+ try{
+  const files=[1,2,3,4,5].map(n=>'app-v1-payload-'+n+'.txt');
+  const chunks=await Promise.all(files.map(async file=>{
+   const response=await fetch('./'+file,{cache:'no-store'});
+   if(!response.ok)throw new Error(file+' yüklenemedi ('+response.status+').');
+   return (await response.text()).trim();
+  }));
+  const encoded=chunks.join('');
+  if(encoded.length!==28356)throw new Error('Uygulama paketi eksik geldi. Sayfayı yenileyin.');
+  const raw=atob(encoded);
+  const bytes=Uint8Array.from(raw,char=>char.charCodeAt(0));
+  if(!('DecompressionStream' in window))throw new Error('Güncel Chrome, Edge, Firefox veya Safari kullanın.');
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const app=await new Response(stream).text();
+  if(!app.includes('application-version')||!app.includes('1.0.0'))throw new Error('Uygulama paketi doğrulanamadı.');
+  document.open();document.write(app);document.close();
+ }catch(error){
+  const box=document.getElementById('loader');
+  box.innerHTML='<div class="logo">F</div><h2>Uygulama yüklenemedi</h2><p class="muted">'+String(error.message||error)+'</p><p class="muted">Sayfayı sert yenileyin: Ctrl + Shift + R</p>';
+ }
+})();
+</script>
+</body>
+</html>
