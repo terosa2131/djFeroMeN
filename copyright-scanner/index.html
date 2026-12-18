@@ -27,7 +27,7 @@
    return (await response.text()).trim();
   }));
   const encoded=chunks.join('');
-  if(encoded.length!==28356)throw new Error('Uygulama paketi eksik geldi. Sayfayı yenileyin.');
+  if(encoded.length<20000)throw new Error('Uygulama paketi eksik geldi. Sayfayı yenileyin.');
   const raw=atob(encoded);
   const bytes=Uint8Array.from(raw,char=>char.charCodeAt(0));
   if(!('DecompressionStream' in window))throw new Error('Güncel Chrome, Edge, Firefox veya Safari kullanın.');
