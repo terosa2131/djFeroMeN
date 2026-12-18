@@ -1,26 +1,45 @@
-# DJ FeroMeN Copyright Scanner — v0.3.0
+# DJ FeroMeN Copyright Scanner v1.0.0
 
-DJ FeroMeN için özgün siyah/kırmızı arayüzlü, Türkçe ve mobil uyumlu web uygulaması. MuteCheck'teki URL arama, şarkı arama, benzer video karşılaştırma ve ülke kontrolü iş akışlarından esinlenir; tasarım ve kod özgündür.
+DJ FeroMeN için hazırlanmış, MuteCheck benzeri bir müzik araştırma iş akışına sahip özgün web uygulaması. Tasarım, metinler ve kod bağımsız geliştirilmiştir; MuteCheck'in kapalı backend'ini, Content ID veritabanını veya özel marka varlıklarını kopyalamaz.
 
-## Yayın adresi
+## Canlı adres
 https://terosa2131.github.io/djFeroMeN/copyright-scanner/
 
 ## Özellikler
-- YouTube, youtu.be, Shorts, Live, Embed ve YouTube Music bağlantılarını tanıma.
-- API anahtarı olmadan URL ile temel oEmbed önizlemesi.
-- YouTube Data API v3 ile şarkı adı veya URL üzerinden arama.
-- En fazla beş ilişkili videoyu karşılaştırma; lisans ve Content Partner alanları eksikse ayrı API çağrısıyla yeniden sorgulama.
-- Video lisans beyanı, Content Partner / licensedContent işareti ve video bazlı ülke kısıtlarını görüntüleme.
-- Ülke seçimi, tarama geçmişi, kişisel kütüphane, TXT raporu ve panoya kopyalama. Benzer videolardaki Content Partner işaretleri toplu özetlenir.
-- Tarama verileri ve API anahtarı ziyaretçinin kendi tarayıcısında tutulur.
+- YouTube video URL'si veya sanatçı/parça adıyla arama.
+- YouTube, Shorts, Live, Embed, youtu.be ve YouTube Music bağlantılarını tanıma.
+- Genel, canlı performans ve cover aramalarını birleştiren Multi-Probe araştırması.
+- Beş adede kadar ilişkili videonun video lisans beyanı, Content Partner işareti ve video bazlı coğrafi kısıtlarını karşılaştırma.
+- Cover, canlı ve enstrümantal başlıklı alternatif adayları bulma (yayın izni olduğu iddia edilmez).
+- Türkiye dahil farklı hedef ülke seçimi.
+- Araştırma geçmişi, yerel parça kütüphanesi, yedi günlük önbellek, TXT/JSON raporu, dışa ve içe aktarma.
+- Masaüstü ve mobil uyumlu arayüz.
 
-## Dağıtım dosyaları
-- index.html: küçük yükleyici sayfa.
-- app-payload.txt, app-payload-2.txt ve app-payload-3.txt: sıkıştırılmış uygulama paketinin üç parçası.
-- .nojekyll: GitHub Pages'in klasörü Jekyll işleminden geçirmesini engeller.
+## İlk kullanım
+1. Google Cloud Console'da bir proje oluşturun.
+2. YouTube Data API v3'ü etkinleştirin.
+3. Bir API key oluşturun.
+4. API key'e HTTP referrer kısıtlaması ekleyin: `https://terosa2131.github.io/*` ve isterseniz geliştirme için `http://localhost/*`.
+5. API kısıtlamasında yalnızca YouTube Data API v3'e izin verin.
+6. Siteyi açın, Ayarlar bölümüne girin, anahtarı bu tarayıcıya kaydedin ve bağlantı testini çalıştırın.
 
-## YouTube Data API anahtarı
-Google Cloud Console'da YouTube Data API v3'ü etkinleştirip API anahtarı oluşturun. Anahtarı HTTP referrer kısıtlamasıyla yalnızca bu GitHub Pages alan adına ve gerekiyorsa localhost'a açın; API kısıtını yalnızca YouTube Data API v3 ile sınırlandırın. Ardından uygulamadaki Ayarlar bölümüne girin. API anahtarını kimseyle paylaşmayın.
+API key bu ziyaretçinin tarayıcısının yerel depolamasında tutulur; GitHub deposuna yazılmaz. Anahtarı mutlaka referrer ve API bazında kısıtlayın.
 
-## Önemli telif sınırı
-Bu uygulama YouTube Content ID veritabanına veya YouTube Studio'daki hak talepleri ekranına erişmez. status.license, contentDetails.licensedContent ve contentDetails.regionRestriction YouTube'un kamuya açık video kaynağında döndürebildiği video düzeyi sinyallerdir. Bunlar videodaki belirli bir şarkının Content ID eşleşmesini, bütün hak sahiplerini veya yayın iznini kanıtlamaz. Kesin kontrol için YouTube Studio ve hak sahibinden alınmış lisans belgeleri gerekir.
+## Kota notu
+Multi-Probe derinliği 2 veya 3 seçilebilir. Tarama bir ana video ayrıntı isteğine ek olarak iki veya üç `search.list` çağrısı ve bulunan sonuçlar için bir `videos.list` çağrısı yapabilir. YouTube Data API `search.list` çağrısının kota maliyeti yüksektir; gereksiz tekrar taramalarından kaçının. Önbellek yedi gün aynı video/ülke kombinasyonundaki önceki raporu saklar; `Yeniden tara` yeni istek gönderir.
+
+## Telif ve Content ID sınırları
+Bu uygulama YouTube Content ID özel referans veritabanına, claim/asset paneline veya hak sahibinin gelir politikası verisine doğrudan erişmez. YouTube Data API'deki:
+- `status.license`: videonun beyan edilen YouTube lisans türü;
+- `contentDetails.licensedContent`: videonun içerik ortağıyla ilişkili ve partner tarafından talep edilmiş olabileceğine dair video düzeyi sinyal;
+- `contentDetails.regionRestriction`: video düzeyindeki açık ülke kısıtları;
+
+alanları, videodaki belirli bir bestenin veya master kaydın Content ID eşleşmesini, hak sahibini, gelir paylaşımını veya yayın iznini kanıtlamaz. Multi-Probe, benzer başlık/kanal metadatasına sahip yüklemeleri bulup bu video düzeyi sinyalleri karşılaştırır; ses parmak izi analizi değildir.
+
+Kesin Content ID sonucu için YouTube Studio'daki yükleme kontrolleri veya yetkili bir Content Manager / hak sahibi veri kaynağı gerekir. İsteğe bağlı ses tanıma sağlayıcısı eseri tanımlamaya yardımcı olabilir; ancak Content ID hak talebini veya gelir politikasını tek başına doğrulamaz. Cover, karaoke, remix veya Creative Commons beyanı üçüncü taraf beste/master haklarını otomatik olarak ortadan kaldırmaz.
+
+## Gizlilik
+Tarama geçmişi, kütüphane, önbellek ve API key bu tarayıcıdaki localStorage'da tutulur. Başka cihazlarla otomatik senkronize edilmez. Ayarlar bölümündeki yerel kayıtları temizleme seçeneği ile silinebilir.
+
+## Sürüm
+v1.0.0 — özgün responsive UI, YouTube Data API v3 video lookup, çok sorgulu Multi-Probe, coğrafi karşılaştırma, alternatif adaylar, TXT/JSON rapor, geçmiş/kütüphane/önbellek.
