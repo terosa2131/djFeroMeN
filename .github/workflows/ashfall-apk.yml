@@ -18,8 +18,6 @@ jobs:
       - uses: android-actions/setup-android@v3
       - run: npm install
         working-directory: mobile-game
-      - run: mkdir -p www && cp -R ../mobile-game/www/. www/
-        working-directory: mobile-game
       - run: npx cap add android
         working-directory: mobile-game
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
