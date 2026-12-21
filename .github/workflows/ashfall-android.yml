@@ -280,6 +280,9 @@ jobs:
             <div id="skills"><button class="orb" id="potion">İKSİR</button><button class="orb" id="skill">YETENEK</button><button class="orb attack" id="attack">SALDIRI</button></div>
           </section>
           <div id="modal" class="plate"><h2 id="modalTitle">ENVANTER</h2><p id="modalBody">Test arayüzü</p><button id="modalClose">KAPAT</button></div>
+          <script type="importmap">
+          {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+          </script>
           <script type="module">
           import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
           import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
