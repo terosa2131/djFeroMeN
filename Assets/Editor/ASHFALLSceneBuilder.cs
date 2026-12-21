@@ -30,12 +30,17 @@ public static class ASHFALLSceneBuilder
         light.color = new Color(1f,.84f,.68f); light.transform.rotation = Quaternion.Euler(42,-32,0);
         light.shadows = LightShadows.Soft;
 
-        var stone = Mat("Weathered limestone", new Color(.39f,.39f,.36f), .92f);
-        var edge = Mat("Worn stone edges", new Color(.52f,.49f,.43f), .88f);
-        var dark = Mat("Iron dark", new Color(.075f,.085f,.09f), .72f);
+        var stone = Mat("Weathered limestone", new Color(.78f,.77f,.72f), .82f);
+        ApplyTexture(stone, "Assets/ASHFALL/Textures/stone_brick_wall_001_diff_1k.jpg", new Vector2(3f, 2f));
+        var edge = Mat("Worn stone edges", new Color(.72f,.70f,.64f), .78f);
+        ApplyTexture(edge, "Assets/ASHFALL/Textures/stone_brick_wall_001_diff_1k.jpg", new Vector2(2f, 2f));
+        var dark = Mat("Dark forged iron", new Color(.075f,.085f,.09f), .72f);
         var wood = Mat("Old timber", new Color(.20f,.105f,.055f), .85f);
-        var red = Mat("Karus crimson", new Color(.30f,.025f,.035f), .8f);
-        var grass = Mat("Dry valley grass", new Color(.19f,.23f,.15f), 1f);
+        var red = Mat("Deep crimson cloth", new Color(.30f,.025f,.035f), .8f);
+        var grass = Mat("Dry valley grass", new Color(.72f,.74f,.69f), 1f);
+        ApplyTexture(grass, "Assets/ASHFALL/Textures/grass_ground_diff_1k.jpg", new Vector2(14f, 14f));
+        var flagstone = Mat("Rough stone courtyard", new Color(.80f,.79f,.75f), .88f);
+        ApplyTexture(flagstone, "Assets/ASHFALL/Textures/stone_brick_wall_001_diff_1k.jpg", new Vector2(7f, 7f));
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name="Ardream valley terrain"; ground.transform.localScale=new Vector3(18,1,18);
         ground.GetComponent<Renderer>().sharedMaterial=grass;
@@ -43,7 +48,7 @@ public static class ASHFALLSceneBuilder
         // Courtyard flagstones and approach road.
         for(int z=-18;z<=12;z+=3) for(int x=-18;x<=18;x+=3)
         {
-            var tile=Cube("Uneven flagstone",new Vector3(x,.035f,z),new Vector3(2.85f,.10f,2.85f),stone);
+            var tile=Cube("Uneven flagstone",new Vector3(x,.035f,z),new Vector3(2.85f,.10f,2.85f),flagstone);
             tile.transform.rotation=Quaternion.Euler(0,Random.Range(-2f,2f),Random.Range(-.5f,.5f));
         }
         // Main curtain wall and gatehouse.
@@ -210,6 +215,16 @@ public static class ASHFALLSceneBuilder
         stateMachine.defaultState = state;
         animator.runtimeAnimatorController = controller;
         animator.applyRootMotion = false;
+    }
+
+
+    static void ApplyTexture(Material material, string texturePath, Vector2 tiling)
+    {
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (texture == null) return;
+        material.mainTexture = texture;
+        material.mainTextureScale = tiling;
+        material.color = Color.white;
     }
 
     static Material Mat(string name,Color color,float smooth)
