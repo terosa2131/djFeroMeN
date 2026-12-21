@@ -4,12 +4,14 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using System.IO;
+using System.Linq;
+using UnityEditor.Animations;
 
 public static class ASHFALLSceneBuilder
 {
     const string ScenePath = "Assets/Scenes/ASHFALL_Ardream_Prototype.unity";
 
-    [MenuItem("ASHFALL/Build First 3D Scene")]
+    [MenuItem("ASHFALL/02 - Build Knight Mobile Style Scene")]
     public static void Build()
     {
         if (!Directory.Exists("Assets/Scenes")) Directory.CreateDirectory("Assets/Scenes");
@@ -80,28 +82,134 @@ public static class ASHFALLSceneBuilder
             if(Mathf.Abs(x)<12 && z>-25 && z<16) continue;
             Tree(new Vector3(x,0,z),wood,grass);
         }
-        // Player test rig and camera.
-        var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        player.name="ASHFALL Player Placeholder - replace with rigged hero";
-        player.transform.position=new Vector3(0,1,5);
-        player.GetComponent<Renderer>().sharedMaterial=Mat("Placeholder armor",new Color(.16f,.19f,.22f),.55f);
-        player.AddComponent<CharacterController>();
-        var camera=new GameObject("Third Person Camera").AddComponent<Camera>();
-        camera.transform.position=new Vector3(0,5.5f,13); camera.transform.LookAt(player.transform.position+Vector3.up*1.2f);
-        camera.fieldOfView=58; camera.tag="MainCamera";
-        var rig=camera.gameObject.AddComponent<ASHFALLThirdPersonCamera>(); rig.target=player.transform;
-        var mover=player.AddComponent<ASHFALLPlayerController>(); mover.viewCamera=camera;
-        // Enemy stand-ins as temporary scene markers.
-        for(int i=0;i<4;i++)
+        // Player: use a downloaded rigged plate-armour knight, never a cartoon capsule.
+        const string playerAssetPath = "Assets/ASHFALL/Characters/plate-armour-knight.glb";
+        const string enemyAssetPath = "Assets/ASHFALL/Characters/black-knight.glb";
+        GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(playerAssetPath);
+        GameObject player;
+
+        if (playerPrefab != null)
         {
-            var enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            enemy.name="Training Guard - replace with rigged enemy";
-            enemy.transform.position=new Vector3((i-1.5f)*4,1,-7-Random.Range(0,3));
-            enemy.GetComponent<Renderer>().sharedMaterial=Mat("Enemy dark steel",new Color(.24f,.12f,.10f),.65f);
+            player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "ASHFALL Warrior - Rigged Plate Armour";
+            player.transform.SetPositionAndRotation(new Vector3(0f, 0f, 5f), Quaternion.identity);
+            player.transform.localScale = Vector3.one;
+            SetupCharacterController(player);
+            ConfigureKnightAnimation(player, playerAssetPath, "ASHFALL_Player_Locomotion");
+        }
+        else
+        {
+            player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            player.name = "TEMPORARY PLACEHOLDER - download knight models first";
+            player.transform.position = new Vector3(0f, 1f, 5f);
+            player.GetComponent<Renderer>().sharedMaterial = Mat("Temporary dark steel placeholder", new Color(.16f,.19f,.22f), .55f);
+            var capsuleCollider = player.GetComponent<CapsuleCollider>();
+            if (capsuleCollider != null) Object.DestroyImmediate(capsuleCollider);
+            SetupCharacterController(player);
+            Debug.LogWarning("ASHFALL: Real knight GLB not found. Run ASHFALL > 01 - Download Free Realistic Knight Models, then rebuild.");
+        }
+
+        var camera = new GameObject("Third Person Camera").AddComponent<Camera>();
+        camera.transform.position = player.transform.position + new Vector3(0f, 4.4f, 7.5f);
+        camera.transform.LookAt(player.transform.position + Vector3.up * 1.35f);
+        camera.fieldOfView = 58f;
+        camera.tag = "MainCamera";
+        var rig = camera.gameObject.AddComponent<ASHFALLThirdPersonCamera>();
+        rig.target = player.transform;
+        var mover = player.AddComponent<ASHFALLPlayerController>();
+        mover.viewCamera = camera;
+        mover.animator = player.GetComponentInChildren<Animator>();
+
+        // Dark-armoured rigged opponents; reuse the black knight asset for the training line.
+        GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(enemyAssetPath);
+        for (int i = 0; i < 4; i++)
+        {
+            GameObject enemy;
+            if (enemyPrefab != null)
+            {
+                enemy = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
+                enemy.name = "ASHFALL Training Guard - Black Knight";
+                enemy.transform.SetPositionAndRotation(
+                    new Vector3((i - 1.5f) * 4f, 0f, -7f - Random.Range(0f, 3f)),
+                    Quaternion.Euler(0f, 180f, 0f));
+                enemy.transform.localScale = Vector3.one;
+                ConfigureKnightAnimation(enemy, enemyAssetPath, "ASHFALL_Enemy_Idle");
+                Animator enemyAnimator = enemy.GetComponentInChildren<Animator>();
+                if (enemyAnimator != null) enemyAnimator.applyRootMotion = false;
+            }
+            else
+            {
+                enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                enemy.name = "TEMPORARY PLACEHOLDER - Black Knight asset not downloaded";
+                enemy.transform.position = new Vector3((i - 1.5f) * 4f, 1f, -7f - Random.Range(0f, 3f));
+                enemy.GetComponent<Renderer>().sharedMaterial = Mat("Enemy dark steel", new Color(.12f,.105f,.095f), .78f);
+            }
         }
         EditorSceneManager.SaveScene(scene,ScenePath);
         Selection.activeObject=player;
         Debug.Log("ASHFALL first 3D scene created: "+ScenePath);
+    }
+
+
+    static void SetupCharacterController(GameObject character)
+    {
+        var controller = character.GetComponent<CharacterController>();
+        if (controller == null) controller = character.AddComponent<CharacterController>();
+        controller.height = 1.82f;
+        controller.radius = .31f;
+        controller.center = new Vector3(0f, .91f, 0f);
+        controller.stepOffset = .28f;
+        controller.slopeLimit = 48f;
+        controller.skinWidth = .06f;
+        controller.minMoveDistance = 0f;
+    }
+
+    static void ConfigureKnightAnimation(GameObject character, string modelPath, string controllerName)
+    {
+        Animator animator = character.GetComponentInChildren<Animator>();
+        if (animator == null) return;
+
+        AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(modelPath)
+            .OfType<AnimationClip>()
+            .Where(c => c != null && c.length > 0f)
+            .ToArray();
+
+        AnimationClip idle = clips.FirstOrDefault(c => c.name.IndexOf("idle", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        AnimationClip walk = clips.FirstOrDefault(c => c.name.IndexOf("walk", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        AnimationClip run = clips.FirstOrDefault(c => c.name.IndexOf("run", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        if (idle == null) idle = clips.FirstOrDefault();
+        if (idle == null) return;
+
+        const string animationFolder = "Assets/ASHFALL/Animation";
+        if (!Directory.Exists(animationFolder)) Directory.CreateDirectory(animationFolder);
+        string controllerPath = animationFolder + "/" + controllerName + ".controller";
+
+        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
+            AssetDatabase.DeleteAsset(controllerPath);
+
+        AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+        if (controller == null) return;
+        if (!controller.parameters.Any(p => p.name == "MoveSpeed"))
+            controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
+
+        BlendTree locomotion = new BlendTree
+        {
+            name = controllerName + " Blend Tree",
+            blendType = BlendTreeType.Simple1D,
+            blendParameter = "MoveSpeed",
+            useAutomaticThresholds = false
+        };
+        locomotion.AddChild(idle, 0f);
+        if (walk != null) locomotion.AddChild(walk, .5f);
+        if (run != null) locomotion.AddChild(run, 1.55f);
+        AssetDatabase.AddObjectToAsset(locomotion, controller);
+
+        AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
+        AnimatorState state = stateMachine.AddState("Knight Locomotion");
+        state.motion = locomotion;
+        stateMachine.defaultState = state;
+        animator.runtimeAnimatorController = controller;
+        animator.applyRootMotion = false;
     }
 
     static Material Mat(string name,Color color,float smooth)
