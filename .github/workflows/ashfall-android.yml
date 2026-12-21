@@ -43,6 +43,26 @@ jobs:
           mkdir -p ashfall/app/src/main/java/com/ashfall/mobile
           mkdir -p ashfall/app/src/main/res/values
           mkdir -p ashfall/app/src/main/assets/www
+          mkdir -p ashfall/app/src/main/assets/www/models
+
+          # Human-scale rigged knights (CC BY 4.0); local assets avoid hotlink/CORS failures.
+          curl -fL --retry 4 --retry-all-errors "https://vinish-models.pages.dev/knights/plate-armour-knight.glb" -o ashfall/app/src/main/assets/www/models/plate-armour-knight.glb
+          curl -fL --retry 4 --retry-all-errors "https://vinish-models.pages.dev/knights/knight-errant.glb" -o ashfall/app/src/main/assets/www/models/knight-errant.glb
+          curl -fL --retry 4 --retry-all-errors "https://vinish-models.pages.dev/knights/knight-commander.glb" -o ashfall/app/src/main/assets/www/models/knight-commander.glb
+          curl -fL --retry 4 --retry-all-errors "https://vinish-models.pages.dev/knights/bannerman.glb" -o ashfall/app/src/main/assets/www/models/bannerman.glb
+          curl -fL --retry 4 --retry-all-errors "https://vinish-models.pages.dev/knights/black-knight.glb" -o ashfall/app/src/main/assets/www/models/black-knight.glb
+
+          # Detailed medieval environment models (CC0 1.0; textures embedded in each GLB).
+          curl -fL --retry 4 --retry-all-errors "https://cdn.mint.gg/owned-artifacts/2642686bece18dedfcf198e92491a798cf8fec9c0a1da07793269643911e80b9" -o ashfall/app/src/main/assets/www/models/castle-gatehouse.glb
+          curl -fL --retry 4 --retry-all-errors "https://cdn.mint.gg/owned-artifacts/1b585792ca915befc5d296003134580f6995383d77fd9903487fb17cd871c69c" -o ashfall/app/src/main/assets/www/models/castle-ruins.glb
+          curl -fL --retry 4 --retry-all-errors "https://cdn.mint.gg/owned-artifacts/dcb8656470e200a74e52f6e1a17f2910dd2533ad0b958c2c44d8183d08058007" -o ashfall/app/src/main/assets/www/models/medieval-house.glb
+          curl -fL --retry 4 --retry-all-errors "https://cdn.mint.gg/owned-artifacts/5e2e98e58e934aa90811d6da49dc9913a7e5ec52873b384322216e6c68ee7a39" -o ashfall/app/src/main/assets/www/models/oak-tree.glb
+
+          for asset in ashfall/app/src/main/assets/www/models/*.glb; do
+            test -s "$asset"
+            printf '%s  ' "$(basename "$asset")"
+            wc -c < "$asset"
+          done
 
           cat > ashfall/settings.gradle <<'EOF'
           pluginManagement {
@@ -86,8 +106,8 @@ jobs:
                   applicationId 'com.ashfall.mobile'
                   minSdk 24
                   targetSdk 35
-                  versionCode 3
-                  versionName '0.3.0'
+                  versionCode 4
+                  versionName '0.4.0'
               }
               buildTypes {
                   debug {
@@ -295,39 +315,62 @@ jobs:
           scene.add(new THREE.HemisphereLight(0xdce8f7,0x40352c,1.45));
           const sun=new THREE.DirectionalLight(0xffe2c2,2.2);sun.position.set(-24,38,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
           const loader=new GLTFLoader();
-          const charBase='https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/';
-          const worldBase='https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/';
-          const characterFiles={WARRIOR:'Knight.glb',ROGUE:'Rogue.glb',MAGE:'Mage.glb',PRIEST:'Mage.glb'};
+          const modelBase='models/';
+          const characterFiles={WARRIOR:'plate-armour-knight.glb',ROGUE:'knight-errant.glb',MAGE:'knight-commander.glb',PRIEST:'bannerman.glb'};
           const descriptions={WARRIOR:'Ağır zırh, yüksek savunma ve yakın dövüş gücü.',ROGUE:'Çevik hareket, kritik vuruş ve hızlı saldırı.',MAGE:'Element büyüleriyle uzak mesafeden yüksek hasar.',PRIEST:'İyileştirme ve destek yetenekleriyle dayanıklı sınıf.'};
           let selectedClass='WARRIOR',selectedRace='KARUS',player=null,playerMixer=null,playerActions={},enemyList=[],inGame=false,hp=100,mp=100,exp=0,gold=0,joystick={x:0,y:0,active:false},lastMove=false,attackFlash=0;
           const cache=new Map();
-          function loadGLTF(url){if(cache.has(url))return cache.get(url).then(g=>g.clone(true));const p=new Promise((resolve,reject)=>loader.load(url,g=>resolve(g),undefined,reject));cache.set(url,p);return p.then(g=>g.clone(true));}
+          function loadGLTF(url){
+            if(!cache.has(url)) cache.set(url,loader.loadAsync(url));
+            return cache.get(url).then(gltf=>gltf.scene.clone(true));
+          }
           function fitModel(model,targetHeight=2.25){const b=new THREE.Box3().setFromObject(model);const s=new THREE.Vector3();b.getSize(s);if(s.y>0)model.scale.setScalar(targetHeight/s.y);const b2=new THREE.Box3().setFromObject(model);model.position.y-=b2.min.y;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});return model;}
           function groundTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#665b4b';x.fillRect(0,0,512,512);for(let i=0;i<14000;i++){const v=65+Math.random()*65;x.fillStyle='rgba('+v+','+(v*.91)+','+(v*.78)+','+(Math.random()*.18)+')';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*4,1+Math.random()*3)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(18,18);t.colorSpace=THREE.SRGBColorSpace;return t;}
           const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:groundTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;scene.add(floor);
           const road=new THREE.Mesh(new THREE.PlaneGeometry(15,95),new THREE.MeshStandardMaterial({color:0x6d6558,roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.005,-8);scene.add(road);
-          async function addWorld(path,pos,scale=1,rot=0){try{const g=await loadGLTF(worldBase+path);g.position.set(pos[0],pos[1],pos[2]);g.scale.setScalar(scale);g.rotation.y=rot;scene.add(g);return g}catch(e){console.warn('asset',path,e);return null}}
+          async function addWorld(file,pos,scale=1,rot=0){
+            try{
+              const g=await loadGLTF(modelBase+file);
+              g.position.set(pos[0],pos[1],pos[2]);
+              g.scale.setScalar(scale);
+              g.rotation.y=rot;
+              scene.add(g);
+              return g;
+            }catch(e){console.error('World model failed:',file,e);setMessage('Dünya modeli yüklenemedi: '+file);return null;}
+          }
           async function buildTown(){
             const jobs=[
-              addWorld('buildings/red/building_castle_red.gltf',[0,0,-27],1.4,0),
-              addWorld('buildings/red/building_barracks_red.gltf',[-19,0,-8],1.15,.5),
-              addWorld('buildings/red/building_tower_A_red.gltf',[18,0,-18],1.25,0),
-              addWorld('buildings/neutral/wall_straight.gltf',[-8,0,-24],1.2,0),
-              addWorld('buildings/neutral/wall_straight.gltf',[8,0,-24],1.2,0),
-              addWorld('buildings/neutral/wall_straight.gltf',[-8,0,8],1.2,Math.PI),
-              addWorld('buildings/neutral/wall_straight.gltf',[8,0,8],1.2,Math.PI),
-              addWorld('decoration/nature/tree_single_A.gltf',[-24,0,-6],1.5,.2),
-              addWorld('decoration/nature/tree_single_A.gltf',[24,0,-4],1.6,1.5),
-              addWorld('decoration/nature/tree_single_B.gltf',[-25,0,17],1.8,1.1),
-              addWorld('decoration/nature/tree_single_B.gltf',[25,0,15],1.9,.5),
-              addWorld('decoration/nature/trees_A_medium.gltf',[-17,0,21],1.7,0),
-              addWorld('decoration/nature/trees_B_medium.gltf',[17,0,22],1.7,.3)
-            ];await Promise.allSettled(jobs);
+              addWorld('castle-gatehouse.glb',[0,0,-35],8.0,0),
+              addWorld('castle-ruins.glb',[-31,0,-27],7.5,.25),
+              addWorld('medieval-house.glb',[-17,0,-7],5.2,.2),
+              addWorld('medieval-house.glb',[17,0,-8],5.2,-.35),
+              addWorld('medieval-house.glb',[-20,0,-28],4.8,.5),
+              addWorld('medieval-house.glb',[20,0,-29],4.8,-.5),
+              addWorld('oak-tree.glb',[-25,0,4],5.7,.2),
+              addWorld('oak-tree.glb',[25,0,3],5.7,1.5),
+              addWorld('oak-tree.glb',[-27,0,-18],5.7,1.1),
+              addWorld('oak-tree.glb',[27,0,-19],5.7,.5),
+              addWorld('oak-tree.glb',[-22,0,25],5.7,.8),
+              addWorld('oak-tree.glb',[23,0,25],5.7,2.1)
+            ];
+            const results=await Promise.allSettled(jobs);
+            const ok=results.filter(x=>x.status==='fulfilled'&&x.value).length;
+            setMessage('Kül Vadisi yüklendi · '+ok+' çevre modeli');
+            return ok;
           }
           let worldReady=false;
           buildTown().then(()=>{worldReady=true;setMessage('Kale meydanı hazır. Karakterini oluştur.');});
           function setMessage(t){document.getElementById('message').textContent=t;}
-          async function setPreview(){try{const m=await loadGLTF(charBase+characterFiles[selectedClass]);fitModel(m,2.35);m.position.set(0,0,-1.5);if(window.previewModel)scene.remove(window.previewModel);window.previewModel=m;scene.add(m);}catch(e){setMessage('Karakter modeli yüklenemedi. İnternet bağlantısını kontrol et.');}}
+          async function setPreview(){
+            try{
+              const m=await loadGLTF(modelBase+characterFiles[selectedClass]);
+              fitModel(m,1.95);
+              m.position.set(0,0,-1.5);
+              if(window.previewModel)scene.remove(window.previewModel);
+              window.previewModel=m;
+              scene.add(m);
+            }catch(e){console.error('Character preview failed',e);setMessage('Karakter modeli yüklenemedi.');}
+          }
           function refreshClass(){document.querySelectorAll('[data-class]').forEach(b=>b.classList.toggle('selected',b.dataset.class===selectedClass));document.querySelectorAll('[data-race]').forEach(b=>b.classList.toggle('selected',b.dataset.race===selectedRace));document.getElementById('classDescription').textContent=descriptions[selectedClass];document.getElementById('info').innerHTML='<b>'+selectedClass+'</b><br>'+selectedRace+'<br><br>'+descriptions[selectedClass]+'<br><br>Silah: '+(selectedClass==='MAGE'||selectedClass==='PRIEST'?'Büyü asası':selectedClass==='ROGUE'?'Hançer / yay':'Kılıç / kalkan');}
           document.getElementById('classChoices').onclick=e=>{const b=e.target.closest('[data-class]');if(!b)return;selectedClass=b.dataset.class;refreshClass();setPreview();};
           document.getElementById('raceChoices').onclick=e=>{const b=e.target.closest('[data-race]');if(!b)return;selectedRace=b.dataset.race;refreshClass();};
@@ -336,9 +379,9 @@ jobs:
           async function createPlayer(){
             const name=document.getElementById('charName').value.trim()||'Gezgin';document.getElementById('nameHUD').textContent=name.toUpperCase();document.getElementById('characterScreen').style.display='none';document.getElementById('gameHud').style.display='block';inGame=true;
             if(window.previewModel){scene.remove(window.previewModel);window.previewModel=null;}
-            try{const g=await loader.loadAsync(charBase+characterFiles[selectedClass]);player=fitModel(g.scene,2.35);player.position.set(0,0,8);scene.add(player);if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(player);const idle=g.animations.find(a=>/idle|stand/i.test(a.name))||g.animations[0];const walk=g.animations.find(a=>/walk|run/i.test(a.name));if(idle)playerActions.idle=playerMixer.clipAction(idle);if(walk)playerActions.walk=playerMixer.clipAction(walk);if(playerActions.idle)playerActions.idle.play();}}catch(e){setMessage('Karakter yüklenemedi. İnternet bağlantısını kontrol et.');}
+            try{const g=await loader.loadAsync(modelBase+characterFiles[selectedClass]);player=fitModel(g.scene,1.95);player.position.set(0,0,8);scene.add(player);if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(player);const idle=g.animations.find(a=>/idle|stand/i.test(a.name))||g.animations[0];const walk=g.animations.find(a=>/walk|run/i.test(a.name));if(idle)playerActions.idle=playerMixer.clipAction(idle);if(walk)playerActions.walk=playerMixer.clipAction(walk);if(playerActions.idle)playerActions.idle.play();}}catch(e){setMessage('Karakter yüklenemedi. İnternet bağlantısını kontrol et.');}
             camera.position.set(0,6,16);camera.lookAt(0,1,5);
-            for(let i=0;i<4;i++){try{const eg=await loadGLTF(charBase+'Barbarian.glb');fitModel(eg,2.1);eg.position.set((i-1.5)*4,0,-3-Math.random()*8);eg.rotation.y=Math.PI;eg.userData.hp=100;eg.userData.name='Eğitim Muhafızı';scene.add(eg);enemyList.push(eg);}catch(e){}}
+            for(let i=0;i<4;i++){try{const eg=await loadGLTF(modelBase+'black-knight.glb');fitModel(eg,1.9);eg.position.set((i-1.5)*4,0,-3-Math.random()*8);eg.rotation.y=Math.PI;eg.userData.hp=100;eg.userData.name='Eğitim Muhafızı';scene.add(eg);enemyList.push(eg);}catch(e){}}
             setMessage(name+' · '+selectedClass+' · '+selectedRace);
           }
           document.getElementById('create').onclick=createPlayer;
@@ -364,14 +407,19 @@ jobs:
           </body></html>
           EOF
 
-          cat > ashfall/THIRD_PARTY_ASSETS.txt <<'EOF'
-          ASHFALL test build — third-party asset notes
-          KayKit Character Pack: Adventures 1.0 — CC0 1.0 Universal
-          https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
-          KayKit Medieval Hexagon Pack 1.0 — CC0 1.0 Universal
-          https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0
-          The prototype uses these assets as technical stand-ins because the supplied Ardream APK did not contain the original 3D meshes or map models. It does not redistribute Ardream's proprietary executable code or models.
+          cat > ashfall/app/src/main/assets/www/ASSET_CREDITS.txt <<'EOF'
+          ASHFALL v0.4.0 — third-party asset credits
+          "Plate Armour Knight", "Knight Errant", "Knight Commander", "Bannerman", and "Black Knight" by vinish.dev — CC BY 4.0.
+          https://vinish.dev/free-3d-models/knights
+          Changes: integrated as local humanoid player/enemy character assets in the ASHFALL prototype.
+          "Castle Gatehouse", "Castle Ruins", "Medieval House", and "Oak Tree" by Mint — CC0 1.0 Universal.
+          https://mint.gg/free-3d-models/castle-gatehouse
+          https://mint.gg/free-3d-models/castle-ruins
+          https://mint.gg/free-3d-models/medieval-house
+          https://mint.gg/free-3d-models/oak-tree
+          The supplied Ardream APK was used only as a technical reference. Its proprietary executable code, 3D meshes and textures are not redistributed.
           EOF
+          cp ashfall/app/src/main/assets/www/ASSET_CREDITS.txt ashfall/ASSET_CREDITS.txt
 
       - name: Build debug APK
         working-directory: ashfall
@@ -390,7 +438,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASHFALL-Android-Test-v0.3.0
+          name: ASHFALL-Android-Test-v0.4.0
           path: ashfall/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
