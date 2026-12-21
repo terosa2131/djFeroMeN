@@ -407,184 +407,184 @@ jobs:
           </body></html>
           EOF
 
-python3 - <<'PY'
-from pathlib import Path
-p = Path("ashfall/app/src/main/assets/www/index.html")
-s = p.read_text()
-
-css = r"""
-          #targetPanel{display:none;position:absolute;top:30%;right:2%;width:min(220px,26vw);padding:8px 10px;background:#090d12e8;border:1px solid #bc9457;box-shadow:0 4px 16px #000a;font:11px Arial,sans-serif}
-          #targetPanel b{display:block;color:#f0d18c;margin-bottom:5px;letter-spacing:1px}
-          #targetHp{height:7px;background:#202b30;border:1px solid #58635d;border-radius:8px;overflow:hidden}
-          #targetHp i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7b1822,#ec4b50)}
-          #targetMeta{display:flex;justify-content:space-between;color:#c7c0b4;margin-top:4px}
-          #gameHud #message{max-width:70vw;text-align:center;background:#080b10a8;border:1px solid #a8865244;padding:7px 13px;border-radius:3px}
-          #chat{line-height:1.45}
-          @media(max-width:700px){#targetPanel{top:25%;right:2%;width:145px;padding:6px;font-size:9px}#mini{width:78px;height:78px}#status{width:185px}}
-          @media(max-height:460px){#targetPanel{top:27%;right:2%}}
-"""
-assert "</style>" in s
-s = s.replace("</style>", css + "\n          </style>", 1)
-
-old = '<div id="mini"></div><div id="message">Kül Vadisi\\'ne hoş geldin!</div>'
-new = '<div id="mini"></div><div id="targetPanel"><b id="targetName">HEDEF</b><div id="targetHp"><i id="targetHpFill"></i></div><div id="targetMeta"><span id="targetHpText">100 / 100</span><span>HOSTILE</span></div></div><div id="message">Kül Vadisi\\'ne hoş geldin!</div>'
-assert old in s
-s = s.replace(old, new, 1)
-
-combat = r"""
-          // ASHFALL combat pass: target lock, hostile AI, cooldowns and camera touch-drag.
-          let combatTarget=null, attackCooldown=0, skillCooldown=0, potionCount=5, characterLevel=1;
-          let cameraYaw=0, cameraHeight=5.1, cameraDistance=9.3, cameraDrag=null;
-          const heldKeys={};
-          addEventListener('keydown',e=>{heldKeys[e.key.toLowerCase()]=true;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
-          addEventListener('keyup',e=>{heldKeys[e.key.toLowerCase()]=false;});
-          renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-          renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button===2)cameraDrag={x:e.clientX,y:e.clientY};});
-          renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;const dx=e.clientX-cameraDrag.x,dy=e.clientY-cameraDrag.y;cameraDrag={x:e.clientX,y:e.clientY};cameraYaw-=dx*.006;cameraHeight=THREE.MathUtils.clamp(cameraHeight+dy*.018,3.7,8.2);});
-          const endCameraDrag=()=>cameraDrag=null;
-          renderer.domElement.addEventListener('pointerup',endCameraDrag);
-          renderer.domElement.addEventListener('pointercancel',endCameraDrag);
-
-          function pickEnemy(maxDistance=6){
-            let best=null,bestD=maxDistance;
-            for(const e of enemyList){if(!e.visible||e.userData.hp<=0)continue;const d=e.position.distanceTo(player.position);if(d<bestD){best=e;bestD=d;}}
-            return [best,bestD];
-          }
-          function showTarget(e){
-            combatTarget=e||null;
-            const panel=document.getElementById('targetPanel');
-            if(!e){panel.style.display='none';return;}
-            panel.style.display='block';
-            document.getElementById('targetName').textContent=e.userData.name||'Kül Muhafızı';
-            const max=e.userData.maxHp||100,now=Math.max(0,e.userData.hp);
-            document.getElementById('targetHpFill').style.width=(now/max*100)+'%';
-            document.getElementById('targetHpText').textContent=Math.ceil(now)+' / '+max;
-          }
-          function addChatLine(t){
-            const box=document.getElementById('chat'),line=document.createElement('div');
-            line.textContent=t;box.appendChild(line);
-            while(box.children.length>5)box.removeChild(box.firstChild);
-          }
-          function awardKill(e){
-            if(e.userData.dead)return;
-            e.userData.dead=true;e.userData.hp=0;e.visible=false;e.userData.respawnTimer=12;
-            exp+=25;gold+=5;
-            if(combatTarget===e)showTarget(null);
-            addChatLine('Kül Muhafızı yenildi · +25 EXP · +5 ALTIN');
-            while(exp>=100){exp-=100;characterLevel++;hp=100;mp=100;setMessage('SEVİYE ATLADIN! LV '+characterLevel);}
-            document.getElementById('nameHUD').textContent=document.getElementById('nameHUD').textContent.split(' · LV')[0]+' · LV '+characterLevel;
-            updateBars();
-          }
-          const oldUpdateBars=updateBars;
-          updateBars=function(){oldUpdateBars();document.getElementById('exp').textContent='LV '+String(characterLevel).padStart(2,'0')+' · EXP '+exp+'/100 · ALTIN '+gold;};
-          function doBasicAttack(){
-            if(!player||!inGame||attackCooldown>0)return;
-            const [e,d]=pickEnemy(6.2);
-            if(!e){setMessage('Saldırmak için düşmana yaklaş.');return;}
-            attackCooldown=.58;player.rotation.y=Math.atan2(e.position.x-player.position.x,e.position.z-player.position.z);
-            e.userData.hp=Math.max(0,e.userData.hp-(selectedClass==='ROGUE'?42:selectedClass==='WARRIOR'?38:28));
-            showTarget(e);setMessage('VURUŞ! · '+(selectedClass==='ROGUE'?42:selectedClass==='WARRIOR'?38:28)+' HASAR');
-            if(e.userData.hp<=0)awardKill(e);else showTarget(e);
-          }
-          function doClassSkill(){
-            if(!player||!inGame||skillCooldown>0)return;
-            if(mp<25){setMessage('Yeterli MP yok.');return;}
-            mp-=25;skillCooldown=5;
-            if(selectedClass==='PRIEST'){
-              hp=Math.min(100,hp+40);setMessage('KUTSAL ŞİFA · +40 HP');updateBars();return;
-            }
-            const [e,d]=pickEnemy(selectedClass==='MAGE'?10:7.5);
-            if(!e){setMessage('Yetenek için yakında hedef olmalı.');updateBars();return;}
-            player.rotation.y=Math.atan2(e.position.x-player.position.x,e.position.z-player.position.z);
-            const damage=selectedClass==='MAGE'?82:selectedClass==='ROGUE'?66:72;
-            e.userData.hp=Math.max(0,e.userData.hp-damage);
-            setMessage((selectedClass==='MAGE'?'ATEŞ PATLAMASI':selectedClass==='ROGUE'?'GÖLGE DARbesi':'KASIRGA VURUŞU')+' · '+damage+' HASAR');
-            if(e.userData.hp<=0)awardKill(e);else showTarget(e);
-            updateBars();
-          }
-          function usePotion(){
-            if(potionCount<=0){setMessage('İksir kalmadı.');return;}
-            if(hp>=100){setMessage('Canın zaten dolu.');return;}
-            potionCount--;hp=Math.min(100,hp+45);updateBars();setMessage('CAN İKSİRİ · '+potionCount+' ADET KALDI');
-          }
-          document.getElementById('attack').onclick=doBasicAttack;
-          document.getElementById('skill').onclick=doClassSkill;
-          document.getElementById('potion').onclick=usePotion;
-          document.getElementById('modalClose').onclick=()=>document.getElementById('modal').style.display='none';
-          function updateEnemies(dt){
-            attackCooldown=Math.max(0,attackCooldown-dt);skillCooldown=Math.max(0,skillCooldown-dt);
-            for(const e of enemyList){
-              if(e.userData.dead){
-                e.userData.respawnTimer-=dt;
-                if(e.userData.respawnTimer<=0){
-                  e.userData.dead=false;e.userData.hp=e.userData.maxHp||100;e.visible=true;
-                  e.position.set(e.userData.spawnX,0,e.userData.spawnZ);e.userData.attackTimer=1.1;
-                }
-                continue;
-              }
-              const dist=e.position.distanceTo(player.position);
-              if(dist<19&&dist>2.2){
-                const dir=player.position.clone().sub(e.position).normalize();
-                e.position.addScaledVector(dir,dt*1.55);
-                e.rotation.y=Math.atan2(dir.x,dir.z);
-              }else if(dist<=2.2){
-                e.userData.attackTimer=(e.userData.attackTimer||0)+dt;
-                if(e.userData.attackTimer>=1.55){
-                  e.userData.attackTimer=0;hp=Math.max(0,hp-7);updateBars();
-                  setMessage('DÜŞMAN SALDIRISI · -7 HP');
-                  if(hp<=0){hp=100;mp=100;player.position.set(0,0,8);setMessage('YENİLDİN · BAŞLANGIÇ NOKTASINA DÖNDÜN');updateBars();}
-                }
-              }
-            }
-            if(combatTarget&&combatTarget.visible)showTarget(combatTarget);
-          }
-          function addWorldDetails(){
-            const stoneGeo=new THREE.DodecahedronGeometry(.22,0),stoneMat=new THREE.MeshStandardMaterial({color:0x625d52,roughness:1});
-            const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,220),dummy=new THREE.Object3D();let count=0;
-            for(let i=0;i<220;i++){
-              const x=(Math.random()-.5)*112,z=(Math.random()-.5)*112;
-              if(Math.abs(x)<7&&z>-56&&z<10)continue;
-              dummy.position.set(x,.12,z);dummy.rotation.set(Math.random(),Math.random()*6,Math.random());const k=.45+Math.random()*1.7;dummy.scale.set(k,k*.45,k);dummy.updateMatrix();stones.setMatrixAt(count++,dummy.matrix);
-            }
-            stones.count=count;stones.castShadow=false;stones.receiveShadow=true;scene.add(stones);
-            const grassGeo=new THREE.ConeGeometry(.12,.55,4),grassMat=new THREE.MeshStandardMaterial({color:0x344a31,roughness:1});
-            const grass=new THREE.InstancedMesh(grassGeo,grassMat,340);count=0;
-            for(let i=0;i<340;i++){
-              const x=(Math.random()-.5)*108,z=(Math.random()-.5)*108;
-              if(Math.abs(x)<8&&z>-56&&z<12)continue;
-              dummy.position.set(x,.25,z);dummy.rotation.set(0,Math.random()*6,0);const k=.35+Math.random()*.8;dummy.scale.set(k,k,k);dummy.updateMatrix();grass.setMatrixAt(count++,dummy.matrix);
-            }
-            grass.count=count;grass.castShadow=false;scene.add(grass);
-            const torchMat=new THREE.MeshStandardMaterial({color:0x38261a,roughness:.9});
-            const flameMat=new THREE.MeshStandardMaterial({color:0xff8a32,emissive:0xff4b0a,emissiveIntensity:1.8});
-            for(const [x,z] of [[-8,-18],[8,-18],[-10,-34],[10,-34],[-22,-9],[22,-9]]){
-              const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,2.6,7),torchMat);post.position.set(x,1.3,z);post.castShadow=true;scene.add(post);
-              const flame=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),flameMat);flame.position.set(x,2.75,z);scene.add(flame);
-            }
-          }
-          addWorldDetails();
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ashfall/app/src/main/assets/www/index.html")
+          s = p.read_text()
+          
+          css = r"""
+                    #targetPanel{display:none;position:absolute;top:30%;right:2%;width:min(220px,26vw);padding:8px 10px;background:#090d12e8;border:1px solid #bc9457;box-shadow:0 4px 16px #000a;font:11px Arial,sans-serif}
+                    #targetPanel b{display:block;color:#f0d18c;margin-bottom:5px;letter-spacing:1px}
+                    #targetHp{height:7px;background:#202b30;border:1px solid #58635d;border-radius:8px;overflow:hidden}
+                    #targetHp i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7b1822,#ec4b50)}
+                    #targetMeta{display:flex;justify-content:space-between;color:#c7c0b4;margin-top:4px}
+                    #gameHud #message{max-width:70vw;text-align:center;background:#080b10a8;border:1px solid #a8865244;padding:7px 13px;border-radius:3px}
+                    #chat{line-height:1.45}
+                    @media(max-width:700px){#targetPanel{top:25%;right:2%;width:145px;padding:6px;font-size:9px}#mini{width:78px;height:78px}#status{width:185px}}
+                    @media(max-height:460px){#targetPanel{top:27%;right:2%}}
           """
-assert "camera.position.set(0,7,15);" in s
-s = s.replace("camera.position.set(0,7,15);", combat + "\n          camera.position.set(0,7,15);", 1)
-
-old_anim = "if(player&&inGame){player.position.x+=joystick.x*5*dt;player.position.z+=joystick.y*5*dt;"
-new_anim = "if(player&&inGame){updateEnemies(dt);const keyX=(heldKeys.d||heldKeys.arrowright?1:0)-(heldKeys.a||heldKeys.arrowleft?1:0);const keyY=(heldKeys.s||heldKeys.arrowdown?1:0)-(heldKeys.w||heldKeys.arrowup?1:0);const rawX=joystick.x+keyX,rawY=joystick.y+keyY;const moveX=rawX*Math.cos(cameraYaw)+rawY*Math.sin(cameraYaw);const moveZ=rawY*Math.cos(cameraYaw)-rawX*Math.sin(cameraYaw);player.position.x+=moveX*5*dt;player.position.z+=moveZ*5*dt;"
-assert old_anim in s
-s = s.replace(old_anim,new_anim,1)
-s = s.replace("if(Math.abs(joystick.x)+Math.abs(joystick.y)>.08){player.rotation.y=Math.atan2(joystick.x,joystick.y);",
-              "if(Math.abs(rawX)+Math.abs(rawY)>.08){player.rotation.y=Math.atan2(moveX,moveZ);",1)
-old_cam = "const desired=new THREE.Vector3(player.position.x,player.position.y+5.1,player.position.z+9.3);"
-new_cam = "const desired=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*cameraDistance,player.position.y+cameraHeight,player.position.z+Math.cos(cameraYaw)*cameraDistance);"
-assert old_cam in s
-s = s.replace(old_cam,new_cam,1)
-s = s.replace("eg.userData.hp=100;eg.userData.name='Eğitim Muhafızı';scene.add(eg);enemyList.push(eg);",
-              "eg.userData.hp=100;eg.userData.maxHp=100;eg.userData.name='Kül Muhafızı';eg.userData.attackTimer=1;eg.userData.spawnX=eg.position.x;eg.userData.spawnZ=eg.position.z;eg.userData.dead=false;eg.userData.respawnTimer=0;scene.add(eg);enemyList.push(eg);",1)
-s=s.replace("for(let i=0;i<4;i++){try{const eg=await loadGLTF(modelBase+'black-knight.glb');",
-            "for(let i=0;i<6;i++){try{const eg=await loadGLTF(modelBase+'black-knight.glb');",1)
-s=s.replace("(i-1.5)*4,0,-3-Math.random()*8","(i-2.5)*4,0,-3-Math.random()*9",1)
-p.write_text(s)
-print("ASHFALL 0.5.0 gameplay patch applied; HTML bytes:", len(s))
-PY
+          assert "</style>" in s
+          s = s.replace("</style>", css + "\n          </style>", 1)
+          
+          old = "<div id=\"mini\"></div><div id=\"message\">Kül Vadisi'ne hoş geldin!</div>"
+          new = "<div id=\"mini\"></div><div id=\"targetPanel\"><b id=\"targetName\">HEDEF</b><div id=\"targetHp\"><i id=\"targetHpFill\"></i></div><div id=\"targetMeta\"><span id=\"targetHpText\">100 / 100</span><span>HOSTILE</span></div></div><div id=\"message\">Kül Vadisi'ne hoş geldin!</div>"
+          assert old in s
+          s = s.replace(old, new, 1)
+          
+          combat = r"""
+                    // ASHFALL combat pass: target lock, hostile AI, cooldowns and camera touch-drag.
+                    let combatTarget=null, attackCooldown=0, skillCooldown=0, potionCount=5, characterLevel=1;
+                    let cameraYaw=0, cameraHeight=5.1, cameraDistance=9.3, cameraDrag=null;
+                    const heldKeys={};
+                    addEventListener('keydown',e=>{heldKeys[e.key.toLowerCase()]=true;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+                    addEventListener('keyup',e=>{heldKeys[e.key.toLowerCase()]=false;});
+                    renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+                    renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button===2)cameraDrag={x:e.clientX,y:e.clientY};});
+                    renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;const dx=e.clientX-cameraDrag.x,dy=e.clientY-cameraDrag.y;cameraDrag={x:e.clientX,y:e.clientY};cameraYaw-=dx*.006;cameraHeight=THREE.MathUtils.clamp(cameraHeight+dy*.018,3.7,8.2);});
+                    const endCameraDrag=()=>cameraDrag=null;
+                    renderer.domElement.addEventListener('pointerup',endCameraDrag);
+                    renderer.domElement.addEventListener('pointercancel',endCameraDrag);
+          
+                    function pickEnemy(maxDistance=6){
+                      let best=null,bestD=maxDistance;
+                      for(const e of enemyList){if(!e.visible||e.userData.hp<=0)continue;const d=e.position.distanceTo(player.position);if(d<bestD){best=e;bestD=d;}}
+                      return [best,bestD];
+                    }
+                    function showTarget(e){
+                      combatTarget=e||null;
+                      const panel=document.getElementById('targetPanel');
+                      if(!e){panel.style.display='none';return;}
+                      panel.style.display='block';
+                      document.getElementById('targetName').textContent=e.userData.name||'Kül Muhafızı';
+                      const max=e.userData.maxHp||100,now=Math.max(0,e.userData.hp);
+                      document.getElementById('targetHpFill').style.width=(now/max*100)+'%';
+                      document.getElementById('targetHpText').textContent=Math.ceil(now)+' / '+max;
+                    }
+                    function addChatLine(t){
+                      const box=document.getElementById('chat'),line=document.createElement('div');
+                      line.textContent=t;box.appendChild(line);
+                      while(box.children.length>5)box.removeChild(box.firstChild);
+                    }
+                    function awardKill(e){
+                      if(e.userData.dead)return;
+                      e.userData.dead=true;e.userData.hp=0;e.visible=false;e.userData.respawnTimer=12;
+                      exp+=25;gold+=5;
+                      if(combatTarget===e)showTarget(null);
+                      addChatLine('Kül Muhafızı yenildi · +25 EXP · +5 ALTIN');
+                      while(exp>=100){exp-=100;characterLevel++;hp=100;mp=100;setMessage('SEVİYE ATLADIN! LV '+characterLevel);}
+                      document.getElementById('nameHUD').textContent=document.getElementById('nameHUD').textContent.split(' · LV')[0]+' · LV '+characterLevel;
+                      updateBars();
+                    }
+                    const oldUpdateBars=updateBars;
+                    updateBars=function(){oldUpdateBars();document.getElementById('exp').textContent='LV '+String(characterLevel).padStart(2,'0')+' · EXP '+exp+'/100 · ALTIN '+gold;};
+                    function doBasicAttack(){
+                      if(!player||!inGame||attackCooldown>0)return;
+                      const [e,d]=pickEnemy(6.2);
+                      if(!e){setMessage('Saldırmak için düşmana yaklaş.');return;}
+                      attackCooldown=.58;player.rotation.y=Math.atan2(e.position.x-player.position.x,e.position.z-player.position.z);
+                      e.userData.hp=Math.max(0,e.userData.hp-(selectedClass==='ROGUE'?42:selectedClass==='WARRIOR'?38:28));
+                      showTarget(e);setMessage('VURUŞ! · '+(selectedClass==='ROGUE'?42:selectedClass==='WARRIOR'?38:28)+' HASAR');
+                      if(e.userData.hp<=0)awardKill(e);else showTarget(e);
+                    }
+                    function doClassSkill(){
+                      if(!player||!inGame||skillCooldown>0)return;
+                      if(mp<25){setMessage('Yeterli MP yok.');return;}
+                      mp-=25;skillCooldown=5;
+                      if(selectedClass==='PRIEST'){
+                        hp=Math.min(100,hp+40);setMessage('KUTSAL ŞİFA · +40 HP');updateBars();return;
+                      }
+                      const [e,d]=pickEnemy(selectedClass==='MAGE'?10:7.5);
+                      if(!e){setMessage('Yetenek için yakında hedef olmalı.');updateBars();return;}
+                      player.rotation.y=Math.atan2(e.position.x-player.position.x,e.position.z-player.position.z);
+                      const damage=selectedClass==='MAGE'?82:selectedClass==='ROGUE'?66:72;
+                      e.userData.hp=Math.max(0,e.userData.hp-damage);
+                      setMessage((selectedClass==='MAGE'?'ATEŞ PATLAMASI':selectedClass==='ROGUE'?'GÖLGE DARbesi':'KASIRGA VURUŞU')+' · '+damage+' HASAR');
+                      if(e.userData.hp<=0)awardKill(e);else showTarget(e);
+                      updateBars();
+                    }
+                    function usePotion(){
+                      if(potionCount<=0){setMessage('İksir kalmadı.');return;}
+                      if(hp>=100){setMessage('Canın zaten dolu.');return;}
+                      potionCount--;hp=Math.min(100,hp+45);updateBars();setMessage('CAN İKSİRİ · '+potionCount+' ADET KALDI');
+                    }
+                    document.getElementById('attack').onclick=doBasicAttack;
+                    document.getElementById('skill').onclick=doClassSkill;
+                    document.getElementById('potion').onclick=usePotion;
+                    document.getElementById('modalClose').onclick=()=>document.getElementById('modal').style.display='none';
+                    function updateEnemies(dt){
+                      attackCooldown=Math.max(0,attackCooldown-dt);skillCooldown=Math.max(0,skillCooldown-dt);
+                      for(const e of enemyList){
+                        if(e.userData.dead){
+                          e.userData.respawnTimer-=dt;
+                          if(e.userData.respawnTimer<=0){
+                            e.userData.dead=false;e.userData.hp=e.userData.maxHp||100;e.visible=true;
+                            e.position.set(e.userData.spawnX,0,e.userData.spawnZ);e.userData.attackTimer=1.1;
+                          }
+                          continue;
+                        }
+                        const dist=e.position.distanceTo(player.position);
+                        if(dist<19&&dist>2.2){
+                          const dir=player.position.clone().sub(e.position).normalize();
+                          e.position.addScaledVector(dir,dt*1.55);
+                          e.rotation.y=Math.atan2(dir.x,dir.z);
+                        }else if(dist<=2.2){
+                          e.userData.attackTimer=(e.userData.attackTimer||0)+dt;
+                          if(e.userData.attackTimer>=1.55){
+                            e.userData.attackTimer=0;hp=Math.max(0,hp-7);updateBars();
+                            setMessage('DÜŞMAN SALDIRISI · -7 HP');
+                            if(hp<=0){hp=100;mp=100;player.position.set(0,0,8);setMessage('YENİLDİN · BAŞLANGIÇ NOKTASINA DÖNDÜN');updateBars();}
+                          }
+                        }
+                      }
+                      if(combatTarget&&combatTarget.visible)showTarget(combatTarget);
+                    }
+                    function addWorldDetails(){
+                      const stoneGeo=new THREE.DodecahedronGeometry(.22,0),stoneMat=new THREE.MeshStandardMaterial({color:0x625d52,roughness:1});
+                      const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,220),dummy=new THREE.Object3D();let count=0;
+                      for(let i=0;i<220;i++){
+                        const x=(Math.random()-.5)*112,z=(Math.random()-.5)*112;
+                        if(Math.abs(x)<7&&z>-56&&z<10)continue;
+                        dummy.position.set(x,.12,z);dummy.rotation.set(Math.random(),Math.random()*6,Math.random());const k=.45+Math.random()*1.7;dummy.scale.set(k,k*.45,k);dummy.updateMatrix();stones.setMatrixAt(count++,dummy.matrix);
+                      }
+                      stones.count=count;stones.castShadow=false;stones.receiveShadow=true;scene.add(stones);
+                      const grassGeo=new THREE.ConeGeometry(.12,.55,4),grassMat=new THREE.MeshStandardMaterial({color:0x344a31,roughness:1});
+                      const grass=new THREE.InstancedMesh(grassGeo,grassMat,340);count=0;
+                      for(let i=0;i<340;i++){
+                        const x=(Math.random()-.5)*108,z=(Math.random()-.5)*108;
+                        if(Math.abs(x)<8&&z>-56&&z<12)continue;
+                        dummy.position.set(x,.25,z);dummy.rotation.set(0,Math.random()*6,0);const k=.35+Math.random()*.8;dummy.scale.set(k,k,k);dummy.updateMatrix();grass.setMatrixAt(count++,dummy.matrix);
+                      }
+                      grass.count=count;grass.castShadow=false;scene.add(grass);
+                      const torchMat=new THREE.MeshStandardMaterial({color:0x38261a,roughness:.9});
+                      const flameMat=new THREE.MeshStandardMaterial({color:0xff8a32,emissive:0xff4b0a,emissiveIntensity:1.8});
+                      for(const [x,z] of [[-8,-18],[8,-18],[-10,-34],[10,-34],[-22,-9],[22,-9]]){
+                        const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,2.6,7),torchMat);post.position.set(x,1.3,z);post.castShadow=true;scene.add(post);
+                        const flame=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),flameMat);flame.position.set(x,2.75,z);scene.add(flame);
+                      }
+                    }
+                    addWorldDetails();
+                    """
+          assert "camera.position.set(0,7,15);" in s
+          s = s.replace("camera.position.set(0,7,15);", combat + "\n          camera.position.set(0,7,15);", 1)
+          
+          old_anim = "if(player&&inGame){player.position.x+=joystick.x*5*dt;player.position.z+=joystick.y*5*dt;"
+          new_anim = "if(player&&inGame){updateEnemies(dt);const keyX=(heldKeys.d||heldKeys.arrowright?1:0)-(heldKeys.a||heldKeys.arrowleft?1:0);const keyY=(heldKeys.s||heldKeys.arrowdown?1:0)-(heldKeys.w||heldKeys.arrowup?1:0);const rawX=joystick.x+keyX,rawY=joystick.y+keyY;const moveX=rawX*Math.cos(cameraYaw)+rawY*Math.sin(cameraYaw);const moveZ=rawY*Math.cos(cameraYaw)-rawX*Math.sin(cameraYaw);player.position.x+=moveX*5*dt;player.position.z+=moveZ*5*dt;"
+          assert old_anim in s
+          s = s.replace(old_anim,new_anim,1)
+          s = s.replace("if(Math.abs(joystick.x)+Math.abs(joystick.y)>.08){player.rotation.y=Math.atan2(joystick.x,joystick.y);",
+                        "if(Math.abs(rawX)+Math.abs(rawY)>.08){player.rotation.y=Math.atan2(moveX,moveZ);",1)
+          old_cam = "const desired=new THREE.Vector3(player.position.x,player.position.y+5.1,player.position.z+9.3);"
+          new_cam = "const desired=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*cameraDistance,player.position.y+cameraHeight,player.position.z+Math.cos(cameraYaw)*cameraDistance);"
+          assert old_cam in s
+          s = s.replace(old_cam,new_cam,1)
+          s = s.replace("eg.userData.hp=100;eg.userData.name='Eğitim Muhafızı';scene.add(eg);enemyList.push(eg);",
+                        "eg.userData.hp=100;eg.userData.maxHp=100;eg.userData.name='Kül Muhafızı';eg.userData.attackTimer=1;eg.userData.spawnX=eg.position.x;eg.userData.spawnZ=eg.position.z;eg.userData.dead=false;eg.userData.respawnTimer=0;scene.add(eg);enemyList.push(eg);",1)
+          s=s.replace("for(let i=0;i<4;i++){try{const eg=await loadGLTF(modelBase+'black-knight.glb');",
+                      "for(let i=0;i<6;i++){try{const eg=await loadGLTF(modelBase+'black-knight.glb');",1)
+          s=s.replace("(i-1.5)*4,0,-3-Math.random()*8","(i-2.5)*4,0,-3-Math.random()*9",1)
+          p.write_text(s)
+          print("ASHFALL 0.5.0 gameplay patch applied; HTML bytes:", len(s))
+          PY
 
           cat > ashfall/app/src/main/assets/www/ASSET_CREDITS.txt <<'EOF'
           ASHFALL v0.5.0 — third-party asset credits
