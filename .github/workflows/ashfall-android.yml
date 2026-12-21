@@ -8,78 +8,384 @@ on:
 permissions:
   contents: read
 
-env:
-  ANDROID_API: '35'
-  BUILD_TOOLS: '35.0.0'
-
 jobs:
-  build-debug-apk:
-    name: Build installable Android test APK
+  build-android:
+    name: Build ASHFALL installable test APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify and unpack project archive
-        run: |
-          unzip -t ashfall_android_project.zip
-          mkdir -p ashfall_android_project
-          unzip -q ashfall_android_project.zip -d ashfall_android_project
-
-      - name: Set up JDK 17
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Set up Android SDK
+      - name: Install Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-$ANDROID_API" "build-tools;$BUILD_TOOLS"
+      - name: Install platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Download CC0 3D characters and medieval world assets
-        working-directory: ashfall_android_project
+      - name: Generate native Android project and 3D game client
+        shell: bash
         run: |
-          chmod +x tools/prepare_assets.sh
-          bash tools/prepare_assets.sh
+          set -euo pipefail
+          mkdir -p ashfall/app/src/main/java/com/ashfall/mobile
+          mkdir -p ashfall/app/src/main/res/values
+          mkdir -p ashfall/app/src/main/assets/www
 
-      - name: Bundle Three.js and game assets
-        working-directory: ashfall_android_project
-        run: |
-          npm install --no-audit --no-fund
-          npm run build
-          rm -rf app/src/main/assets/www
-          mkdir -p app/src/main/assets/www
-          cp -R dist/. app/src/main/assets/www/
+          cat > ashfall/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "ASHFALL"
+          include(":app")
+          EOF
 
-      - name: Assemble debug APK
-        working-directory: ashfall_android_project
+          cat > ashfall/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > ashfall/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat > ashfall/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.ashfall.mobile'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.ashfall.mobile'
+                  minSdk 24
+                  targetSdk 35
+                  versionCode 3
+                  versionName '0.3.0'
+              }
+              buildTypes {
+                  debug {
+                      applicationIdSuffix '.test'
+                      versionNameSuffix '-test'
+                  }
+                  release {
+                      minifyEnabled false
+                  }
+              }
+          }
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.12.1'
+          }
+          EOF
+
+          cat > ashfall/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+              <application
+                  android:allowBackup="false"
+                  android:label="ASHFALL"
+                  android:theme="@style/AppTheme"
+                  android:usesCleartextTraffic="false"
+                  android:hardwareAccelerated="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="landscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > ashfall/app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:fontFamily">serif</item>
+                  <item name="android:colorAccent">#c9a36a</item>
+                  <item name="android:navigationBarColor">#080b11</item>
+                  <item name="android:statusBarColor">#080b11</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowActionModeOverlay">true</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > ashfall/app/src/main/java/com/ashfall/mobile/MainActivity.java <<'EOF'
+          package com.ashfall.mobile;
+
+          import android.app.Activity;
+          import android.content.pm.ActivityInfo;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewAssetLoader;
+          import androidx.webkit.WebViewClientCompat;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                  getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                          WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  getWindow().getDecorView().setSystemUiVisibility(
+                          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                          | View.SYSTEM_UI_FLAG_FULLSCREEN
+                          | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                          | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                          | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(0xff090d13);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setLoadWithOverviewMode(true);
+                  settings.setUseWideViewPort(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(false);
+                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+                  WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                          .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                          .build();
+
+                  webView.setWebViewClient(new WebViewClientCompat() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return loader.shouldInterceptRequest(request.getUrl());
+                      }
+                  });
+                  setContentView(webView);
+                  webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.loadUrl("about:blank");
+                      webView.destroy();
+                  }
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+          cat > ashfall/app/src/main/assets/www/index.html <<'EOF'
+          <!doctype html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+          <meta name="theme-color" content="#090c12">
+          <title>ASHFALL</title>
+          <style>
+          *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c12;color:#e8e2d8;font-family:Georgia,serif;touch-action:none}
+          #world{position:fixed;inset:0}canvas{display:block}
+          .plate{background:linear-gradient(145deg,rgba(8,10,14,.94),rgba(30,25,19,.91));border:1px solid #a88652;box-shadow:0 5px 22px #000b,inset 0 0 15px #c29a4a18;border-radius:4px}
+          #logo{position:absolute;z-index:4;top:2%;left:2%;padding:10px 15px;color:#e8c783;font-weight:bold;letter-spacing:5px;font-size:clamp(15px,2vw,22px);text-shadow:0 2px 5px #000}
+          #status{position:absolute;z-index:4;top:2%;right:2%;width:min(250px,28vw);padding:9px 12px;font:12px Arial,sans-serif}
+          .bar{height:9px;background:#1b222d;border:1px solid #56606c;border-radius:9px;overflow:hidden;margin:3px 0 7px}.bar>i{display:block;height:100%;width:100%}#hp{background:linear-gradient(90deg,#7d1720,#e3484d)}#mp{background:linear-gradient(90deg,#174e9d,#4f9ce9)}
+          #characterScreen{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:22% 1fr 21%;gap:1.2%;padding:3.5% 2%;background:linear-gradient(90deg,#05070ba8,#05070b14 42%,#05070b12 60%,#05070ba8)}
+          .side{align-self:center;padding:12px;max-height:90%;overflow:auto}.side h3{color:#e5c27a;font-size:13px;letter-spacing:2px;margin:0 0 9px}
+          button{font-family:Georgia,serif;cursor:pointer;color:#eee;font-weight:bold;letter-spacing:1px;background:linear-gradient(#57534a,#1c1d1e);border:1px solid #a58a5c;box-shadow:inset 0 0 8px #fff2,0 2px 5px #0008;border-radius:3px;padding:9px 6px}
+          button.selected{background:linear-gradient(#807043,#302b1e);border:2px solid #e2bf68;color:#fff1c9}
+          .choice{width:100%;margin:3px 0;font-size:clamp(10px,1.3vw,14px)}
+          #center{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 4% 3%;border-left:1px solid #a98752;border-right:1px solid #a98752;background:linear-gradient(180deg,#080a0a00,#07090ba8)}
+          #classDescription{max-width:440px;text-align:center;color:#e0d2b9;text-shadow:0 2px 5px #000;font:12px Arial,sans-serif;min-height:30px}
+          #charName{width:min(360px,90%);padding:11px;background:#090a0d;color:#fff;border:1px solid #ad8950;text-align:center;margin:9px 0}
+          #create{width:min(230px,85%);padding:12px}
+          #previewText{color:#d8c69d;text-shadow:0 2px 5px #000;text-align:center;font:12px Arial,sans-serif}
+          #gameHud{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;font:12px Arial,sans-serif}
+          #topHud{position:absolute;top:2%;left:2%;padding:8px 12px;width:200px}.hudTitle{color:#e7c27d;font-weight:bold;letter-spacing:2px}
+          #mini{position:absolute;right:2%;top:16%;width:105px;height:105px;border-radius:50%;border:2px solid #b59561;background:radial-gradient(circle,#51604a,#18251e 70%);box-shadow:0 2px 9px #000}
+          #mini:after{content:"";position:absolute;left:48%;top:44%;width:7px;height:7px;background:#f1d078;border-radius:50%;box-shadow:0 0 7px #ffdb72}
+          #chat{position:absolute;left:2%;bottom:2%;width:min(310px,30vw);height:105px;padding:8px;background:#080b10aa;border:1px solid #85704c;color:#d9d2c5;font-size:10px;display:flex;flex-direction:column;justify-content:end}
+          #controls{position:absolute;left:2.5%;bottom:8%;width:clamp(94px,14vw,140px);height:clamp(94px,14vw,140px);border:2px solid #b4b9be88;border-radius:50%;background:#12192388;pointer-events:auto}
+          #stick{position:absolute;width:40%;height:40%;left:30%;top:30%;border-radius:50%;background:#b8c0c977;border:2px solid #e0e2e5aa}
+          #skills{position:absolute;right:2%;bottom:5%;display:flex;align-items:end;gap:8px;pointer-events:auto}
+          .orb{width:clamp(48px,6.5vw,70px);height:clamp(48px,6.5vw,70px);border-radius:50%;background:radial-gradient(#5d4b31,#14171c);border:2px solid #c7a66d;font-size:10px}
+          .orb.attack{width:clamp(64px,8vw,86px);height:clamp(64px,8vw,86px);background:radial-gradient(#a24440,#2a0b0e);font-size:11px}
+          #menus{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:auto}
+          #menus button{font-size:10px;padding:7px 10px;white-space:nowrap}
+          #message{position:absolute;top:16%;left:50%;transform:translateX(-50%);font:bold 14px Arial;color:#f0d18c;text-shadow:0 2px 6px #000;white-space:nowrap}
+          #modal{display:none;position:absolute;inset:15% 28%;z-index:9;padding:20px;text-align:center;pointer-events:auto}
+          #modal h2{color:#edca83}#modal button{width:110px;margin-top:15px}
+          @media(max-height:460px){#characterScreen{padding:2%}.side{padding:7px}.choice{padding:6px;margin:2px 0}#center{padding-bottom:1%}#chat{height:65px}#controls{width:85px;height:85px}}
+          </style>
+          </head>
+          <body>
+          <div id="world"></div>
+          <div id="logo" class="plate">ASHFALL <span style="display:block;font:10px Arial;letter-spacing:2px;color:#aaa">KÜL VADİSİ · 3D MMORPG TESTİ</span></div>
+          <div id="status" class="plate">LV 01 · <span id="nameHUD">GEZGİN</span><br>HP <div class="bar"><i id="hp" style="width:100%"></i></div>MP <div class="bar"><i id="mp" style="width:100%"></i></div><span id="exp">EXP 0 · ALTIN 0</span></div>
+          <section id="characterScreen">
+            <div class="side plate"><h3>SINIF SEÇ</h3><div id="classChoices">
+              <button class="choice selected" data-class="WARRIOR">WARRIOR</button><button class="choice" data-class="ROGUE">ROGUE</button><button class="choice" data-class="MAGE">MAGE</button><button class="choice" data-class="PRIEST">PRIEST</button>
+            </div><br><h3>IRK SEÇ</h3><div id="raceChoices"><button class="choice selected" data-race="KARUS">KARUS</button><button class="choice" data-race="EL MORAD">EL MORAD</button></div></div>
+            <div id="center"><div id="classDescription">Yakın dövüşte dayanıklı ön saflar savaşçısı.</div><input id="charName" maxlength="14" placeholder="KARAKTER ADI" value="Gezgin"><button id="create">KARAKTER OLUŞTUR</button></div>
+            <div class="side plate"><h3>KARAKTER BİLGİSİ</h3><div id="info" style="font:12px Arial;line-height:1.6">WARRIOR<br>KARUS<br><br>Yakın dövüş uzmanı.</div><br><small style="color:#aaa">Bu test sürümünde tek oyunculu eğitim alanı bulunur.</small></div>
+          </section>
+          <section id="gameHud">
+            <div id="topHud" class="plate"><span class="hudTitle">KÜL VADİSİ</span><br><span id="zone">Eğitim Meydanı · 1024, 1024</span></div>
+            <div id="mini"></div><div id="message">Kül Vadisi'ne hoş geldin!</div>
+            <div id="chat"><div>#### ASHFALL'a hoş geldin. ####</div><div>Yakındaki eğitim muhafızlarını yen.</div></div>
+            <div id="controls"><div id="stick"></div></div>
+            <div id="menus"><button data-modal="CHARACTER">KARAKTER</button><button data-modal="INVENTORY">ENVANTER</button><button data-modal="SKILLS">YETENEKLER</button><button data-modal="MAP">HARİTA</button></div>
+            <div id="skills"><button class="orb" id="potion">İKSİR</button><button class="orb" id="skill">YETENEK</button><button class="orb attack" id="attack">SALDIRI</button></div>
+          </section>
+          <div id="modal" class="plate"><h2 id="modalTitle">ENVANTER</h2><p id="modalBody">Test arayüzü</p><button id="modalClose">KAPAT</button></div>
+          <script type="module">
+          import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+          import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+          const root=document.getElementById('world');
+          const scene=new THREE.Scene();scene.background=new THREE.Color(0x8ca4b8);scene.fog=new THREE.Fog(0x8ca4b8,42,145);
+          const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,260);
+          const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+          renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+          scene.add(new THREE.HemisphereLight(0xdce8f7,0x40352c,1.45));
+          const sun=new THREE.DirectionalLight(0xffe2c2,2.2);sun.position.set(-24,38,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+          const loader=new GLTFLoader();
+          const charBase='https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/';
+          const worldBase='https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/';
+          const characterFiles={WARRIOR:'Knight.glb',ROGUE:'Rogue.glb',MAGE:'Mage.glb',PRIEST:'Mage.glb'};
+          const descriptions={WARRIOR:'Ağır zırh, yüksek savunma ve yakın dövüş gücü.',ROGUE:'Çevik hareket, kritik vuruş ve hızlı saldırı.',MAGE:'Element büyüleriyle uzak mesafeden yüksek hasar.',PRIEST:'İyileştirme ve destek yetenekleriyle dayanıklı sınıf.'};
+          let selectedClass='WARRIOR',selectedRace='KARUS',player=null,playerMixer=null,playerActions={},enemyList=[],inGame=false,hp=100,mp=100,exp=0,gold=0,joystick={x:0,y:0,active:false},lastMove=false,attackFlash=0;
+          const cache=new Map();
+          function loadGLTF(url){if(cache.has(url))return cache.get(url).then(g=>g.clone(true));const p=new Promise((resolve,reject)=>loader.load(url,g=>resolve(g),undefined,reject));cache.set(url,p);return p.then(g=>g.clone(true));}
+          function fitModel(model,targetHeight=2.25){const b=new THREE.Box3().setFromObject(model);const s=new THREE.Vector3();b.getSize(s);if(s.y>0)model.scale.setScalar(targetHeight/s.y);const b2=new THREE.Box3().setFromObject(model);model.position.y-=b2.min.y;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});return model;}
+          function groundTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#665b4b';x.fillRect(0,0,512,512);for(let i=0;i<14000;i++){const v=65+Math.random()*65;x.fillStyle='rgba('+v+','+(v*.91)+','+(v*.78)+','+(Math.random()*.18)+')';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*4,1+Math.random()*3)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(18,18);t.colorSpace=THREE.SRGBColorSpace;return t;}
+          const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:groundTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;scene.add(floor);
+          const road=new THREE.Mesh(new THREE.PlaneGeometry(15,95),new THREE.MeshStandardMaterial({color:0x6d6558,roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.005,-8);scene.add(road);
+          async function addWorld(path,pos,scale=1,rot=0){try{const g=await loadGLTF(worldBase+path);g.position.set(pos[0],pos[1],pos[2]);g.scale.setScalar(scale);g.rotation.y=rot;scene.add(g);return g}catch(e){console.warn('asset',path,e);return null}}
+          async function buildTown(){
+            const jobs=[
+              addWorld('buildings/red/building_castle_red.gltf',[0,0,-27],1.4,0),
+              addWorld('buildings/red/building_barracks_red.gltf',[-19,0,-8],1.15,.5),
+              addWorld('buildings/red/building_tower_A_red.gltf',[18,0,-18],1.25,0),
+              addWorld('buildings/neutral/wall_straight.gltf',[-8,0,-24],1.2,0),
+              addWorld('buildings/neutral/wall_straight.gltf',[8,0,-24],1.2,0),
+              addWorld('buildings/neutral/wall_straight.gltf',[-8,0,8],1.2,Math.PI),
+              addWorld('buildings/neutral/wall_straight.gltf',[8,0,8],1.2,Math.PI),
+              addWorld('decoration/nature/tree_single_A.gltf',[-24,0,-6],1.5,.2),
+              addWorld('decoration/nature/tree_single_A.gltf',[24,0,-4],1.6,1.5),
+              addWorld('decoration/nature/tree_single_B.gltf',[-25,0,17],1.8,1.1),
+              addWorld('decoration/nature/tree_single_B.gltf',[25,0,15],1.9,.5),
+              addWorld('decoration/nature/trees_A_medium.gltf',[-17,0,21],1.7,0),
+              addWorld('decoration/nature/trees_B_medium.gltf',[17,0,22],1.7,.3)
+            ];await Promise.allSettled(jobs);
+          }
+          let worldReady=false;
+          buildTown().then(()=>{worldReady=true;setMessage('Kale meydanı hazır. Karakterini oluştur.');});
+          function setMessage(t){document.getElementById('message').textContent=t;}
+          async function setPreview(){try{const m=await loadGLTF(charBase+characterFiles[selectedClass]);fitModel(m,2.35);m.position.set(0,0,-1.5);if(window.previewModel)scene.remove(window.previewModel);window.previewModel=m;scene.add(m);}catch(e){setMessage('Karakter modeli yüklenemedi. İnternet bağlantısını kontrol et.');}}
+          function refreshClass(){document.querySelectorAll('[data-class]').forEach(b=>b.classList.toggle('selected',b.dataset.class===selectedClass));document.querySelectorAll('[data-race]').forEach(b=>b.classList.toggle('selected',b.dataset.race===selectedRace));document.getElementById('classDescription').textContent=descriptions[selectedClass];document.getElementById('info').innerHTML='<b>'+selectedClass+'</b><br>'+selectedRace+'<br><br>'+descriptions[selectedClass]+'<br><br>Silah: '+(selectedClass==='MAGE'||selectedClass==='PRIEST'?'Büyü asası':selectedClass==='ROGUE'?'Hançer / yay':'Kılıç / kalkan');}
+          document.getElementById('classChoices').onclick=e=>{const b=e.target.closest('[data-class]');if(!b)return;selectedClass=b.dataset.class;refreshClass();setPreview();};
+          document.getElementById('raceChoices').onclick=e=>{const b=e.target.closest('[data-race]');if(!b)return;selectedRace=b.dataset.race;refreshClass();};
+          refreshClass();setPreview();
+
+          async function createPlayer(){
+            const name=document.getElementById('charName').value.trim()||'Gezgin';document.getElementById('nameHUD').textContent=name.toUpperCase();document.getElementById('characterScreen').style.display='none';document.getElementById('gameHud').style.display='block';inGame=true;
+            if(window.previewModel){scene.remove(window.previewModel);window.previewModel=null;}
+            try{const g=await loader.loadAsync(charBase+characterFiles[selectedClass]);player=fitModel(g.scene,2.35);player.position.set(0,0,8);scene.add(player);if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(player);const idle=g.animations.find(a=>/idle|stand/i.test(a.name))||g.animations[0];const walk=g.animations.find(a=>/walk|run/i.test(a.name));if(idle)playerActions.idle=playerMixer.clipAction(idle);if(walk)playerActions.walk=playerMixer.clipAction(walk);if(playerActions.idle)playerActions.idle.play();}}catch(e){setMessage('Karakter yüklenemedi. İnternet bağlantısını kontrol et.');}
+            camera.position.set(0,6,16);camera.lookAt(0,1,5);
+            for(let i=0;i<4;i++){try{const eg=await loadGLTF(charBase+'Barbarian.glb');fitModel(eg,2.1);eg.position.set((i-1.5)*4,0,-3-Math.random()*8);eg.rotation.y=Math.PI;eg.userData.hp=100;eg.userData.name='Eğitim Muhafızı';scene.add(eg);enemyList.push(eg);}catch(e){}}
+            setMessage(name+' · '+selectedClass+' · '+selectedRace);
+          }
+          document.getElementById('create').onclick=createPlayer;
+
+          const pad=document.getElementById('controls'),nub=document.getElementById('stick');
+          function updateJoy(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.32,l=Math.hypot(dx,dy)||1,k=Math.min(1,max/l);joystick.x=dx/l*k;joystick.y=dy/l*k;nub.style.left=(30+joystick.x*24)+'%';nub.style.top=(30+joystick.y*24)+'%';}
+          pad.addEventListener('pointerdown',e=>{joystick.active=true;pad.setPointerCapture(e.pointerId);updateJoy(e)});pad.addEventListener('pointermove',e=>{if(joystick.active)updateJoy(e)});function endJoy(){joystick.active=false;joystick.x=joystick.y=0;nub.style.left='30%';nub.style.top='30%';}pad.addEventListener('pointerup',endJoy);pad.addEventListener('pointercancel',endJoy);
+
+          function updateBars(){document.getElementById('hp').style.width=hp+'%';document.getElementById('mp').style.width=mp+'%';document.getElementById('exp').textContent='EXP '+exp+' · ALTIN '+gold;}
+          function nearestEnemy(){let best=null,d=999;enemyList.forEach(e=>{if(e.userData.hp<=0)return;const n=e.position.distanceTo(player.position);if(n<d){d=n;best=e;}});return [best,d];}
+          document.getElementById('attack').onclick=()=>{if(!player)return;const [e,d]=nearestEnemy();if(e&&d<5){e.userData.hp-=35;setMessage('VURUŞ! '+Math.max(0,e.userData.hp)+' HP');if(e.userData.hp<=0){scene.remove(e);exp+=25;gold+=5;updateBars();document.getElementById('chat').innerHTML+='<div style="color:#e7c27d">Muhafız yenildi · +25 EXP · +5 ALTIN</div>';}}else setMessage('Hedefe yaklaşmalısın!');};
+          document.getElementById('skill').onclick=()=>{if(mp<20){setMessage('Yeterli MP yok.');return;}mp-=20;const [e,d]=nearestEnemy();if(e&&d<8){e.userData.hp-=50;if(e.userData.hp<=0){scene.remove(e);exp+=25;gold+=5;}setMessage('ÖZEL YETENEK!');}else setMessage('Büyü enerjisi kullanıldı.');updateBars();};
+          document.getElementById('potion').onclick=()=>{hp=Math.min(100,hp+35);updateBars();setMessage('Can iksiri kullanıldı.');};
+          document.querySelectorAll('[data-modal]').forEach(b=>b.onclick=()=>{const v=b.dataset.modal;document.getElementById('modalTitle').textContent=v;document.getElementById('modalBody').textContent=v==='INVENTORY'?'Başlangıç çantası · 2 boş slot':v==='SKILLS'?'Temel saldırı · Özel yetenek':'Kül Vadisi · Eğitim Meydanı';document.getElementById('modal').style.display='block';});
+          document.getElementById('modalClose').onclick=()=>document.getElementById('modal').style.display='none';
+
+          camera.position.set(0,7,15);camera.lookAt(0,1,0);
+          const clock=new THREE.Clock();
+          function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(player&&inGame){player.position.x+=joystick.x*5*dt;player.position.z+=joystick.y*5*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-28,28);player.position.z=THREE.MathUtils.clamp(player.position.z,-18,18);if(Math.abs(joystick.x)+Math.abs(joystick.y)>.08){player.rotation.y=Math.atan2(joystick.x,joystick.y);if(!lastMove&&playerActions.walk){if(playerActions.idle)playerActions.idle.stop();playerActions.walk.reset().play();}lastMove=true;}else{if(lastMove&&playerActions.idle){if(playerActions.walk)playerActions.walk.stop();playerActions.idle.reset().play();}lastMove=false;}if(playerMixer)playerMixer.update(dt);const desired=new THREE.Vector3(player.position.x,player.position.y+5.1,player.position.z+9.3);camera.position.lerp(desired,1-Math.pow(.002,dt));camera.lookAt(player.position.x,player.position.y+1.15,player.position.z-1.5);}else if(window.previewModel){window.previewModel.rotation.y+=dt*.25;camera.lookAt(0,1,-1.5);}renderer.render(scene,camera);}
+          animate();
+          addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+          </script>
+          </body></html>
+          EOF
+
+          cat > ashfall/THIRD_PARTY_ASSETS.txt <<'EOF'
+          ASHFALL test build — third-party asset notes
+          KayKit Character Pack: Adventures 1.0 — CC0 1.0 Universal
+          https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+          KayKit Medieval Hexagon Pack 1.0 — CC0 1.0 Universal
+          https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0
+          The prototype uses these assets as technical stand-ins because the supplied Ardream APK did not contain the original 3D meshes or map models. It does not redistribute Ardream's proprietary executable code or models.
+          EOF
+
+      - name: Build debug APK
+        working-directory: ashfall
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Verify APK package
-        working-directory: ashfall_android_project
+      - name: Verify the APK
+        working-directory: ashfall
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$APK" | head -n 8
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 10
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          sha256sum "$APK"
 
-      - name: Upload ASHFALL test APK
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: ASHFALL-Android-Test-v0.3.0
-          path: ashfall_android_project/app/build/outputs/apk/debug/app-debug.apk
+          path: ashfall/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
