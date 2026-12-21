@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151b"><meta name="mobile-web-app-capable" content="yes">
+<title>ASHFALL — Shards of the Forgotten</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111820;color:#eee;font-family:system-ui,Arial;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;gap:9px;align-items:center}.portrait{width:48px;height:48px;border:2px solid #c6a36b;border-radius:50%;background:radial-gradient(circle at 35% 25%,#bca17c,#3a3029 60%,#121820);box-shadow:0 3px 12px #000}.stats{width:min(42vw,240px);padding:7px 10px;background:#101923dc;border:1px solid #8c744e;border-radius:8px}.name{font-size:11px;font-weight:800;letter-spacing:1px;color:#f0d5a0;margin-bottom:4px}.bar{height:8px;background:#27313b;border-radius:8px;margin:3px 0;overflow:hidden}.fill{height:100%;width:100%;transition:width .2s}.hp{background:linear-gradient(90deg,#7c1725,#dc3944)}.mp{background:linear-gradient(90deg,#164e8b,#47a4e8)}.xp{background:linear-gradient(90deg,#7c5a1f,#dfb75b)}.numbers{display:flex;justify-content:space-between;font-size:9px;color:#c9d0d7}.level{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));padding:9px 12px;background:#101923dd;border:1px solid #8c744e;border-radius:8px;font-size:11px;text-align:right}.quest{position:absolute;right:12px;top:84px;width:150px;padding:9px;background:#101923c9;border:1px solid #66563e;border-radius:8px;font-size:10px;line-height:1.5}.quest b{color:#e7c27c}.bottom{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px;pointer-events:auto}.menu{width:43px;height:43px;border:1px solid #92774d;border-radius:9px;background:linear-gradient(#28323c,#111820);color:#f3d9a5;font-size:10px;font-weight:800;box-shadow:0 3px 8px #0008}.menu small{display:block;font-size:8px;color:#c3c9d0;font-weight:500}.joystick{position:absolute;left:22px;bottom:28px;width:124px;height:124px;border-radius:50%;background:#1b2a3b88;border:1px solid #d6dce044;pointer-events:auto;touch-action:none}.knob{position:absolute;left:38px;top:38px;width:46px;height:46px;border-radius:50%;background:#b7c5d477;border:1px solid #e6edf0aa}.actions{position:absolute;right:18px;bottom:25px;display:flex;align-items:end;gap:9px;pointer-events:auto}.act{width:55px;height:55px;border-radius:50%;border:1px solid #e1bd78;background:radial-gradient(circle at 35% 25%,#75563a,#302019);color:#ffe2ac;font-weight:900;font-size:10px;box-shadow:0 4px 10px #0009}.act.main{width:70px;height:70px;background:radial-gradient(circle at 35% 25%,#b94d45,#54212a);font-size:20px}.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#101923d9;border:1px solid #9c7b4c;border-radius:8px;padding:9px 14px;font-size:12px;display:none;pointer-events:none}.toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#111923e8;border:1px solid #d1aa68;border-radius:8px;padding:9px 15px;color:#f5dba9;font-size:12px;opacity:0;transition:opacity .2s}.chat{position:absolute;left:12px;bottom:12px;max-width:42vw;font-size:9px;color:#e0d7c6;text-shadow:0 2px 4px #000;line-height:1.5;pointer-events:none}.panel{display:none;position:absolute;inset:0;background:#05090bd9;place-items:center;pointer-events:auto}.panelbox{width:min(86vw,360px);padding:18px;background:#151e28;border:1px solid #a48656;border-radius:12px}.panelbox h2{font-size:16px;color:#e8c27c;margin:0 0 10px}.panelbox p{font-size:12px;line-height:1.6;color:#d5dbe0}.close{padding:9px 18px;border:0;border-radius:7px;background:#86533a;color:white;font-weight:800}
+@media(orientation:portrait){#rotate{display:grid}}#rotate{display:none;position:fixed;inset:0;background:#0d141c;z-index:10;place-items:center;text-align:center;padding:30px;font-size:18px;color:#f0d7a7}
+</style></head><body><div id="world"></div><div id="rotate">ASHFALL<br><br>Oyunu oynamak için telefonunu yatay çevir.</div>
+<div id="hud">
+<div class="top"><div class="portrait"></div><div class="stats"><div class="name">KAEL · WARRIOR · LV 01</div><div class="bar"><div class="fill hp" id="hp"></div></div><div class="numbers"><span>HP</span><span id="hpv">1000 / 1000</span></div><div class="bar"><div class="fill mp" id="mp"></div></div><div class="numbers"><span>MP</span><span id="mpv">600 / 600</span></div><div class="bar"><div class="fill xp" id="xp"></div></div></div></div>
+<div class="level"><b>ASHEN FRONTIER</b><br>Lv. <span id="lv">1</span>　 <span id="gold">125 G</span></div>
+<div class="quest"><b>ANA GÖREV · KÜLÜN ÇAĞRISI</b><br>Kurtları avla ve kampı koru.<br><span id="kills">0 / 5</span> yaratık</div>
+<div class="chat" id="chat">Ashen Frontier'a hoş geldin, savaşçı.</div>
+<div class="joystick" id="stick"><div class="knob" id="knob"></div></div>
+<div class="actions"><button class="act" id="potion">İKSİR</button><button class="act" id="skill">BECERİ</button><button class="act main" id="attack">⚔</button></div>
+<div class="bottom"><button class="menu" data-panel="Karakter">KAR<small>Karakter</small></button><button class="menu" data-panel="Yetenekler">✦<small>Yetenek</small></button><button class="menu" data-panel="Envanter">ÇANTA<small>Envanter</small></button><button class="menu" data-panel="Harita">MAP<small>Harita</small></button><button class="menu" data-panel="Görevler">GÖR<small>Görev</small></button></div>
+<div class="toast" id="toast"></div><div class="panel" id="panel"><div class="panelbox"><h2 id="ptitle"></h2><p id="ptext"></p><button class="close" id="close">KAPAT</button></div></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ba8ae);scene.fog=new THREE.Fog(0x9ba8ae,38,115);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4efff,0x50402f,2));const sun=new THREE.DirectionalLight(0xffe1b7,2.5);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat(0x777b78),darkStone=mat(0x454b4d),grass=mat(0x536b4d),wood=mat(0x493629),steel=mat(0x9aa7ad,.28,.8),leather=mat(0x463b35),cloth=mat(0x263c58),skin=mat(0xc18d6c);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),grass);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+function mesh(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function wall(x,y,z,w,h,d,m=stone){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z)}
+// stone courtyard and fortress walls
+for(let i=-3;i<=3;i++){wall(i*5,2.1,-24,4.8,4.2,.9);wall(i*5,2.1,24,4.8,4.2,.9)}
+for(let i=-4;i<=4;i++){wall(-24,2.1,i*5,.9,4.2,4.8);wall(24,2.1,i*5,.9,4.2,4.8)}
+for(const x of [-24,24])for(const z of [-24,24]){wall(x,5,z,4.4,10,4.4,darkStone);mesh(new THREE.ConeGeometry(2.4,3,4),mat(0x343a40),x,11,z)}
+// keep and gate
+wall(0,5,-23,13,10,2,darkStone);wall(0,11,-23,15,2,2,stone);wall(-8,3,-23,2,6,2,stone);wall(8,3,-23,2,6,2,stone);
+for(let i=-1;i<=1;i++)wall(i*4,1.4,-15,3.5,2.8,3,wood);
+function tree(x,z){mesh(new THREE.CylinderGeometry(.25,.4,2.2,7),wood,x,1.1,z);for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(1.5-i*.2,3,7),mat(i%2?0x294b38:0x35563d),x,3+i*1.35,z)}
+for(let i=0;i<42;i++){const a=Math.random()*Math.PI*2,r=29+Math.random()*27;tree(Math.cos(a)*r,Math.sin(a)*r)}
+// road stones
+for(let i=0;i<16;i++)mesh(new THREE.BoxGeometry(2.4,.12,1.3),mat(0x777b73),0,.08,-18+i*2.4);
+// player with armor, helmet, shield and sword
+const player=new THREE.Group();scene.add(player);
+mesh(new THREE.CylinderGeometry(.48,.52,.85,8),leather,0,.82,0).parent=player;
+mesh(new THREE.BoxGeometry(.92,.9,.55),cloth,0,1.35,0).parent=player;
+mesh(new THREE.SphereGeometry(.27,16,12),skin,0,2,0).parent=player;
+const helm=mesh(new THREE.SphereGeometry(.31,12,10,0,Math.PI*2,0,Math.PI*.58),steel,0,2.13,0);helm.parent=player;
+const crest=mesh(new THREE.BoxGeometry(.12,.45,.12),mat(0x9d2834),0,2.42,0);crest.parent=player;
+for(const s of [-1,1]){const shoulder=mesh(new THREE.SphereGeometry(.3,10,8),steel,s*.62,1.62,0);shoulder.parent=player;const leg=mesh(new THREE.CapsuleGeometry(.16,.55,4,8),leather,s*.23,.3,0);leg.parent=player}
+const sword=mesh(new THREE.BoxGeometry(.1,.95,.13),steel,.7,1.18,.05);sword.rotation.z=-.25;sword.parent=player;
+const shield=mesh(new THREE.CylinderGeometry(.42,.42,.12,8),mat(0x75452c,.55,.3),-.68,1.1,.1);shield.rotation.z=Math.PI/2;shield.parent=player;
+player.position.set(0,0,8);
+// campfire
+mesh(new THREE.CylinderGeometry(.9,1.1,.35,8),darkStone,-7,.18,7);for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(.32,1.2,6),mat(0xd46a25),-7,.85+i*.1,7);
+const fireLight=new THREE.PointLight(0xff8a38,18,16);fireLight.position.set(-7,2,7);scene.add(fireLight);
+// wolves: articulated-ish body, head, legs, eyes
+const mobs=[];function wolf(x,z){const g=new THREE.Group();const fur=mat(0x625b55),belly=mat(0x87786a);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.95,4,8),fur);body.rotation.x=Math.PI/2;body.position.y=.65;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),fur);head.position.set(0,.95,-.72);g.add(head);const muzzle=new THREE.Mesh(new THREE.ConeGeometry(.19,.48,8),belly);muzzle.rotation.x=-Math.PI/2;muzzle.position.set(0,.86,-1.02);g.add(muzzle);for(let s of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,6),fur);ear.position.set(s*.2,1.28,-.7);g.add(ear);const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xffb35c,.3));eye.position.set(s*.2,1.02,-.95);g.add(eye)}for(let s of [-1,1])for(let z2 of [-.35,.38]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.4,3,6),fur);leg.position.set(s*.23,.28,z2);g.add(leg)}g.position.set(x,0,z);scene.add(g);mobs.push({g,hp:100,alive:true,cd:0})}
+for(let i=0;i<7;i++)wolf((Math.random()-.5)*28,(Math.random()-.5)*22-4);
+let hp=1000,mp=600,xp=0,gold=125,kills=0,level=1,potions=5,attackCd=0,skillCd=0;const ui=(id,v)=>document.getElementById(id);
+function update(){ui('hp').style.width=hp/10+'%';ui('mp').style.width=mp/6+'%';ui('xp').style.width=xp+'%';ui('hpv').textContent=hp+' / 1000';ui('mpv').textContent=Math.floor(mp)+' / 600';ui('kills').textContent=Math.min(5,kills)+' / 5';ui('gold').textContent=gold+' G';ui('lv').textContent=level}
+function toast(t){const e=ui('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1700)}
+function log(t){ui('chat').textContent=t}
+function closest(){let b=null,d=3.6;for(const m of mobs)if(m.alive){const n=m.g.position.distanceTo(player.position);if(n<d){d=n;b=m}}return b}
+function hit(power=1){if(attackCd>0)return;const m=closest();if(!m){toast('Hedefe yaklaşmalısın');return}attackCd=.55;m.hp-=power*34;player.rotation.y=Math.atan2(m.g.position.x-player.position.x,m.g.position.z-player.position.z);if(m.hp<=0){m.alive=false;m.g.visible=false;kills++;xp+=22;gold+=12;if(xp>=100){xp-=100;level++;hp=1000;toast('SEVİYE ATLADIN!')}if(kills===5){xp+=60;gold+=100;toast('Görev tamamlandı! +100 Altın')}log('Kül kurdu yenildi · +12 Altın');update()}else log('Kılıç darbesi!'} 
+ui('attack').onclick=()=>hit();ui('skill').onclick=()=>{if(skillCd>0||mp<80){toast('Yetenek hazır değil');return}mp-=80;skillCd=5;hit(2.3);update();toast('Alev darbesi!')};ui('potion').onclick=()=>{if(potions<=0||hp===1000)return;potions--;hp=Math.min(1000,hp+260);update();toast('Can iksiri kullanıldı · '+potions+' kaldı')};
+for(const b of document.querySelectorAll('[data-panel]'))b.onclick=()=>{ui('ptitle').textContent=b.dataset.panel;ui('ptext').textContent=b.dataset.panel==='Envanter'?'5 can iksiri · Paslı kılıç · Muhafız kalkanı · '+gold+' altın':b.dataset.panel==='Karakter'?'Kael · Savaşçı · Seviye '+level+' · Güçlü zırhlı yakın dövüş karakteri.':b.dataset.panel==='Harita'?'Ashen Frontier: Taş kale, başlangıç kampı, kurt ormanı ve kuzey geçidi.':'Bu bölümün sistemleri geliştirme aşamasında.';ui('panel').style.display='grid'};ui('close').onclick=()=>ui('panel').style.display='none';
+const stick=ui('stick'),knob=ui('knob');let joy={x:0,y:0},drag=false;stick.addEventListener('pointerdown',e=>{drag=true;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(drag)moveStick(e)});function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,44/l);joy={x:dx/44*k,y:dy/44*k};knob.style.transform='translate('+joy.x*35+'px,'+joy.y*35+'px)'}function release(){drag=false;joy={x:0,y:0};knob.style.transform=''}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);mp=Math.min(600,mp+dt*4);
+let x=joy.x+(keys.d?1:0)-(keys.a?1:0),z=joy.y+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(x,z);if(len>.08){x/=Math.max(1,len);z/=Math.max(1,len);const dir=new THREE.Vector3(x,0,z);player.position.addScaledVector(dir,dt*5.5);player.rotation.y=Math.atan2(dir.x,dir.z)}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-19,19);player.position.z=THREE.MathUtils.clamp(player.position.z,-19,19);
+for(const m of mobs){if(!m.alive)continue;const d=m.g.position.distanceTo(player.position);if(d<12&&d>1.5){const v=player.position.clone().sub(m.g.position).normalize();m.g.position.addScaledVector(v,dt*1.25);m.g.rotation.y=Math.atan2(v.x,v.z)}else if(d<=1.5){m.cd+=dt;if(m.cd>1.5){m.cd=0;hp=Math.max(0,hp-12);if(hp===0){hp=1000;player.position.set(0,0,8);toast('Yeniden doğdun')}update()}}}
+const desired=player.position.clone().add(new THREE.Vector3(0,5.5,-8.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y));camera.position.lerp(desired,1-Math.exp(-7*dt));camera.lookAt(player.position.x,1.1,player.position.z);fireLight.intensity=16+Math.sin(performance.now()*.009)*3;renderer.render(scene,camera);update()}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});update();loop();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></div></body></html>
