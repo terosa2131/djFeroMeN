@@ -1,21 +1,32 @@
 # ASHFALL Unity 3D
 
-This is the Unity-first rebuild branch for the ASHFALL mobile MMORPG prototype.
+This is the Unity-first development branch for the ASHFALL mobile MMORPG.
+
+## Art direction
+Use the original Knight Online Mobile screenshots supplied as visual reference for the overall presentation: grounded third-person camera, human-proportioned armored warriors, worn steel and chain mail, muted grass and stone, fortress-scale architecture, readable combat silhouettes and landscape mobile controls. Build original ASHFALL assets and systems; do not extract proprietary files, code, sounds, maps, names or logos from the reference APK.
 
 ## Target
 - Unity 6 / URP
 - Android landscape
-- Third-person camera and touch controls
-- Original medieval fantasy world, not extracted from the reference APK
+- Third-person character controller and camera
+- Rigged knight characters with locomotion animation support
+- Original medieval fantasy setting
 
-## First milestone
-A Unity-native scene generator creates a fortress gate, stone courtyard, towers, battlements, banners, terrain dressing, lighting and a third-person player test rig. The scene is generated from the Unity Editor menu: **ASHFALL > Build First 3D Scene**.
+## First playable scene workflow
+1. Open the project in Unity 6 with Android Build Support.
+2. Allow Package Manager to resolve the Unity glTFast package (`com.unity.cloud.gltfast`).
+3. Run **ASHFALL > 01 - Download Free Realistic Knight Models**.
+   - Downloads the CC BY 4.0 Plate Armour Knight, Black Knight and Chain Mail Knight models.
+   - Attempts to download CC0 stone and grass surface textures from Poly Haven.
+   - Imports the models and generates the test scene automatically.
+4. Open `Assets/Scenes/ASHFALL_Ardream_Prototype.unity` and press Play.
 
-## Free asset policy
-- Prefer CC0 assets (Kenney, selected Quaternius packs, Poly Haven).
-- Preserve each asset's original license file and source URL.
-- Do not extract meshes, textures, sounds, executable code or other proprietary files from the supplied commercial APK.
-- Some existing branch prototype assets are CC BY 4.0 and must retain attribution; they are not silently re-licensed as CC0.
+The scene generator uses the rigged models when present and leaves a clearly named temporary placeholder only if the download/import did not complete.
 
-## Important
-This repository branch is a Unity project source scaffold. It is not yet a signed Android APK and is not yet a networked MMORPG. Unity Editor + Android Build Support are required to render/test and build the APK.
+## Licensing
+- vinish.dev knight models: CC BY 4.0; preserve the credit in `Assets/ASHFALL/CREDITS.txt`.
+- Poly Haven textures: CC0.
+- Do not extract proprietary assets from the supplied reference APK.
+
+## Current status
+This branch now contains a Unity scene generator, a free model/texture downloader, rigged knight placement and animation-controller setup. It has **not** yet been opened, compiled, visually verified or tested in Unity on an Android device in this environment. It is not yet a signed APK or a networked MMORPG. Unity Editor + Android Build Support are still required for the actual build and device test.
