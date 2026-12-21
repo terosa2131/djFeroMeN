@@ -71,6 +71,15 @@ public static class ASHFALLArtBootstrapper
                 Debug.Log("ASHFALL downloaded: " + item.FileName);
             }
 
+            string textureFolder = "Assets/ASHFALL/Textures";
+            Directory.CreateDirectory(textureFolder);
+            await DownloadTextureIfAvailable(
+                "stone_brick_wall_001_diff_1k.jpg",
+                "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_diff_1k.jpg");
+            await DownloadTextureIfAvailable(
+                "grass_ground_diff_1k.jpg",
+                "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg");
+
             string creditsDir = "Assets/ASHFALL";
             Directory.CreateDirectory(creditsDir);
             File.WriteAllText(Path.Combine(creditsDir, "CREDITS.txt"),
@@ -83,8 +92,9 @@ public static class ASHFALLArtBootstrapper
 
             EditorUtility.ClearProgressBar();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("ASHFALL character assets imported. Next use ASHFALL > 02 - Build Knight Mobile Style Scene.");
-            EditorUtility.DisplayDialog("ASHFALL", "Free knight models downloaded and imported. Build the scene next.", "OK");
+            Debug.Log("ASHFALL character models and available surface textures imported. Building the Knight Mobile style scene now.");
+            ASHFALLSceneBuilder.Build();
+            EditorUtility.DisplayDialog("ASHFALL", "Free rigged knight models imported and the test scene was generated. Open the saved scene and press Play.", "OK");
         }
         catch (Exception exception)
         {
@@ -95,4 +105,33 @@ public static class ASHFALLArtBootstrapper
                 exception.Message, "OK");
         }
     }
+    private static async Task DownloadTextureIfAvailable(string fileName, string url)
+    {
+        string folder = "Assets/ASHFALL/Textures";
+        string destination = Path.Combine(folder, fileName);
+        if (File.Exists(destination) && new FileInfo(destination).Length > 20000) return;
+
+        try
+        {
+            using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url))
+            {
+                request.Headers.UserAgent.ParseAdd("ASHFALLUnityAssetBootstrapper/1.0");
+                using (HttpResponseMessage response = await Client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    byte[] bytes = await response.Content.ReadAsByteArrayAsync();
+                    if (bytes == null || bytes.Length < 20000 ||
+                        bytes[0] != 0xFF || bytes[1] != 0xD8)
+                        throw new InvalidDataException("Texture file was not a valid JPEG: " + fileName);
+                    File.WriteAllBytes(destination, bytes);
+                }
+            }
+            Debug.Log("ASHFALL downloaded Poly Haven CC0 texture: " + fileName);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("ASHFALL could not download optional texture " + fileName + ": " + exception.Message);
+        }
+    }
+
 }
