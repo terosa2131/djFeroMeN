@@ -1,0 +1,53 @@
+name: YouTube AI Assistant checks
+
+on:
+  push:
+    branches:
+      - youtube-ai-assistant
+    paths:
+      - "youtube-ai-assistant/**"
+      - "render.yaml"
+      - ".github/workflows/youtube-ai-assistant-check.yml"
+  pull_request:
+    branches:
+      - youtube-ai-assistant
+    paths:
+      - "youtube-ai-assistant/**"
+      - "render.yaml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: youtube-ai-assistant
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check public/app.js
+      - name: Smoke test server
+        env:
+          NODE_ENV: production
+          SESSION_SECRET: ci-only-test-secret-at-least-32-characters-long
+        run: |
+          npm start > /tmp/dj-feromen-ai.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:3000/health > /tmp/dj-feromen-health.json; then
+              break
+            fi
+            sleep 1
+          done
+          cat /tmp/dj-feromen-health.json
+          grep -q '"ok":true' /tmp/dj-feromen-health.json
+          curl --silent --fail http://127.0.0.1:3000/api/status | grep -q '"readOnly":true'
