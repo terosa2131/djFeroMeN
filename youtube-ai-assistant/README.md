@@ -19,7 +19,9 @@ A private, read-only YouTube channel analysis dashboard. It never uploads, edits
 7. Run `npm install` and `npm start`, then open `http://localhost:3000`.
 
 ## Deploy on Render (free tier for testing)
-Create a new **Web Service** from the `terosa2131/djFeroMeN` GitHub repository and select branch `youtube-ai-assistant`.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/terosa2131/djFeroMeN/tree/youtube-ai-assistant)
+
+Click the button above, review the service, and approve the deployment. The Blueprint selects the `youtube-ai-assistant` branch and `youtube-ai-assistant` root directory.
 - Root Directory: `youtube-ai-assistant`
 - Runtime: Node
 - Build Command: `npm install`
