@@ -57,4 +57,4 @@ Revenue metrics are displayed only when the channel/account is eligible and Goog
 YouTube Data API has daily quota limits. Keyword research uses `search.list`, which has its own 100-calls-per-day default bucket. Use it deliberately rather than repeatedly refreshing searches.
 
 ## Current scope
-Channel profile, 28-day analytics, recent videos, keyword/search snapshots, and rule-based recommendations. The optional Groq integration is disabled unless an API key is configured. Provider free limits and availability are controlled by that provider.
+Channel profile, 28-day analytics, recent videos, keyword/search snapshots, and rule-based recommendations. Thumbnail CTR/impressions are not returned by the standard channel metrics used here, so that card stays blank rather than inventing a value; add a YouTube Studio CSV import in a later version if required. The optional Groq integration is disabled unless an API key is configured. Provider free limits and availability are controlled by that provider.
