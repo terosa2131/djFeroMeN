@@ -69,6 +69,7 @@ function clearChannel() {
   $("metricWatch").textContent = "—";
   $("metricSubs").textContent = "—";
   $("metricCtr").textContent = "—";
+  $("metricRevenue").textContent = "—";
   $("videoRows").innerHTML = '<tr><td colspan="5" class="table-empty">Kanalı bağladığında son videolar burada görünecek.</td></tr>';
   $("insightList").innerHTML = '<div class="empty-state">Kanal verisi bekleniyor.</div>';
   $("auditList").innerHTML = '<div class="empty-state">Kanal verisi bekleniyor.</div>';
@@ -85,6 +86,7 @@ function renderOverview(data) {
   $("metricSubs").textContent = (number(totals.netSubscribers) > 0 ? "+" : "") + formatNumber(totals.netSubscribers);
   $("subsDetail").textContent = "+" + formatNumber(totals.gained) + " kazanılan · −" + formatNumber(totals.lost) + " kaybedilen";
   $("metricCtr").textContent = totals.ctr === null || totals.ctr === undefined ? "—" : (number(totals.ctr) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + "%";
+  $("metricRevenue").textContent = totals.revenue === null || totals.revenue === undefined ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(number(totals.revenue));
   const start = data.period && data.period.start ? formatDate(data.period.start) : "";
   const end = data.period && data.period.end ? formatDate(data.period.end) : "";
   $("periodLabel").textContent = start && end ? start + " — " + end : "SON 28 GÜN";
