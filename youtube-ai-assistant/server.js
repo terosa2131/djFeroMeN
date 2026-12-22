@@ -24,7 +24,7 @@ app.use(helmet({
       scriptSrc: ["'self'"],
       styleSrc: ["'self'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "https://i.ytimg.com", "https://yt3.ggpht.com", "data:"],
+      imgSrc: ["'self'", "https://i.ytimg.com", "https://yt3.ggpht.com", "https://yt3.googleusercontent.com", "data:"],
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"],
