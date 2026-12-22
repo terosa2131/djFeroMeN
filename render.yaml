@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dj-feromen-youtube-ai
+    runtime: node
+    plan: free
+    rootDir: youtube-ai-assistant
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
