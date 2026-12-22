@@ -218,6 +218,7 @@ function number(value) {
   return Number.isFinite(n) ? n : 0;
 }
 function summarizeRows(rows) {
+  const hasRevenue = rows.some(function (row) { return row.estimatedRevenue !== undefined && row.estimatedRevenue !== null; });
   const totals = rows.reduce(function (acc, row) {
     acc.views += number(row.views);
     acc.minutes += number(row.estimatedMinutesWatched);
@@ -226,6 +227,7 @@ function summarizeRows(rows) {
     acc.revenue += number(row.estimatedRevenue);
     return acc;
   }, { views: 0, minutes: 0, gained: 0, lost: 0, revenue: 0 });
+  if (!hasRevenue) totals.revenue = null;
   totals.averageViewDuration = totals.views ? (totals.minutes * 60) / totals.views : 0;
   totals.netSubscribers = totals.gained - totals.lost;
   return totals;
