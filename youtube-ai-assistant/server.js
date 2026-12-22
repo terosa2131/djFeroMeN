@@ -356,15 +356,9 @@ app.get("/api/overview", apiLimiter, requireConnected, async function (req, res)
       } catch (_) {
         rows = await analyticsGet(token, Object.assign({}, base, { metrics: "views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost" }));
       }
-      let impressions = [];
-      try {
-        impressions = await analyticsGet(token, Object.assign({}, base, { metrics: "impressions,impressionClickThroughRate" }));
-      } catch (_) {}
       const totals = summarizeRows(rows);
-      totals.impressions = impressions.reduce(function (sum, row) { return sum + number(row.impressions); }, 0);
-      totals.ctr = totals.impressions
-        ? impressions.reduce(function (sum, row) { return sum + number(row.impressionClickThroughRate) * number(row.impressions); }, 0) / totals.impressions
-        : null;
+      totals.impressions = null;
+      totals.ctr = null;
       return { days: rows, totals: totals, period: { start: dateString(start), end: dateString(end), days: days } };
     });
     res.json(result);
