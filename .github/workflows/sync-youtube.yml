@@ -19,16 +19,16 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Fetch latest uploads from YouTube RSS
         run: |
           python - <<'PY'
           import urllib.request, urllib.error, xml.etree.ElementTree as ET
-          import json, datetime, time, os
+          import json, datetime, time, email.utils
 
           channel_id = "UCZhUJ_EzRH8OWaRteV65idA"
           feed_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
@@ -39,27 +39,48 @@ jobs:
 
           xml_data = None
           last_error = None
-          for attempt in range(5):
+          for attempt in range(6):
               try:
                   req = urllib.request.Request(
                       feed_url,
-                      headers={"User-Agent": "Mozilla/5.0 DJFeroMeN-site-feed/2.0"}
+                      headers={
+                          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                          "Accept": "application/atom+xml, application/xml, text/xml, */*",
+                          "Accept-Language": "en-US,en;q=0.9,tr;q=0.8",
+                          "Cache-Control": "no-cache"
+                      }
                   )
-                  with urllib.request.urlopen(req, timeout=25) as response:
+                  with urllib.request.urlopen(req, timeout=30) as response:
                       xml_data = response.read()
+                      print(f"YouTube RSS HTTP status: {response.status}")
                   if not xml_data:
                       raise RuntimeError("YouTube RSS returned an empty response")
                   break
+              except urllib.error.HTTPError as exc:
+                  last_error = exc
+                  print(f"YouTube RSS attempt {attempt + 1}/6 failed: HTTP {exc.code} {exc.reason}")
+                  if attempt < 5:
+                      retry_after = exc.headers.get("Retry-After")
+                      delay = min(int(retry_after), 60) if retry_after and retry_after.isdigit() else min(5 * (2 ** attempt), 60)
+                      time.sleep(delay)
               except Exception as exc:
                   last_error = exc
-                  print(f"YouTube RSS attempt {attempt + 1}/5 failed: {exc}")
-                  if attempt < 4:
-                      time.sleep(5 * (attempt + 1))
+                  print(f"YouTube RSS attempt {attempt + 1}/6 failed: {type(exc).__name__}: {exc}")
+                  if attempt < 5:
+                      time.sleep(min(5 * (2 ** attempt), 60))
 
           if xml_data is None:
-              raise SystemExit(f"Could not fetch YouTube RSS after 5 attempts: {last_error}")
+              raise SystemExit(
+                  f"YouTube RSS could not be fetched after 6 attempts. "
+                  f"Last error: {type(last_error).__name__}: {last_error}. "
+                  "The previous videos.json was not changed."
+              )
 
-          root = ET.fromstring(xml_data)
+          try:
+              root = ET.fromstring(xml_data)
+          except ET.ParseError as exc:
+              raise SystemExit(f"YouTube RSS returned invalid XML: {exc}")
+
           fresh = []
           for entry in root.findall("atom:entry", ns):
               video_id = entry.findtext("yt:videoId", default="", namespaces=ns).strip()
@@ -73,7 +94,6 @@ jobs:
                   "url": f"https://www.youtube.com/watch?v={video_id}"
               })
 
-          # Do not overwrite a good archive with an empty/invalid feed.
           if not fresh:
               raise SystemExit("YouTube RSS contained no videos; keeping the previous archive unchanged.")
 
