@@ -1,5 +1,8 @@
-const CACHE_NAME = "feromen-ai-studio-v2";
-const ASSETS = ["./ai-studio.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "feromen-site-v3-unified";
+const ASSETS = [
+  "./", "./index.html", "./ai-studio.html", "./ai-studio-v2.html",
+  "./manifest.webmanifest", "./manifest-v2.webmanifest", "./icon.svg", "./videos.json"
+];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
@@ -11,8 +14,10 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    const copy = response.clone();
-    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+    }
     return response;
-  }).catch(() => caches.match("./ai-studio.html"))));
+  }).catch(() => caches.match("./index.html"))));
 });
