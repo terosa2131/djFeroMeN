@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090c">
+<meta name="description" content="DJ FeroMeN AI Studio — mobil içerik ve YouTube SEO çalışma alanı.">
+<title>DJ FeroMeN AI Studio</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#14151a;--panel2:#1b1c23;--line:#2b2d36;--red:#f12d40;--text:#f5f5f7;--muted:#9da1ad;--green:#52d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#4a111b55,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:0 15px 90px}.top{position:sticky;top:0;z-index:5;background:#0b0b0fee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(15px,calc((100vw - 1070px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.4px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#ff5363,#8f0b1a);display:grid;place-items:center;font-style:italic;font-size:19px;box-shadow:0 5px 22px #f12d4035}.brand em{color:var(--red);font-style:normal}.brand small{display:block;color:#8b8e98;font-size:9px;letter-spacing:2px}.pill{font-size:10px;border:1px solid #315744;color:#82e0b5;border-radius:30px;padding:6px 9px}.hero{padding:25px 0 17px}.eyebrow{color:#ff6877;font-size:10px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(27px,7vw,39px);line-height:1.08;letter-spacing:-1.3px;margin:8px 0}.hero p{color:var(--muted);margin:0;font-size:12px}.nav{display:flex;gap:8px;overflow:auto;padding:3px 0 15px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:#14151a;color:#b9bdc7;border-radius:9px;padding:9px 12px;font-size:11px}.nav button.active{background:#3a1119;border-color:#762632;color:#fff}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#17181e,#111217);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}.card h2{font-size:15px;margin:0 0 5px}.card p.help{color:var(--muted);font-size:11px;margin:0 0 13px}.stat{font-size:23px;font-weight:850;letter-spacing:-.7px}.muted{color:var(--muted);font-size:10px}.section{display:none}.section.active{display:block}.field{margin:11px 0}.field label{display:block;font-size:11px;color:#d7d9df;font-weight:700;margin:0 0 6px}.field input,.field textarea,.field select{width:100%;border:1px solid #373943;background:#0c0d11;color:#fff;border-radius:9px;padding:11px 12px;outline:none;font-size:13px}.field textarea{min-height:82px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--red)}.btn{border:0;border-radius:9px;background:linear-gradient(135deg,#ff4859,#d31329);color:#fff;padding:11px 14px;font-weight:800;font-size:12px}.btn.secondary{background:#242630;border:1px solid #3b3e49;color:#e5e6eb}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.output{border:1px solid #333640;background:#0c0d11;border-radius:10px;padding:12px;margin-top:10px}.outhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.outtext{white-space:pre-wrap;overflow-wrap:anywhere;color:#e0e1e7;font-size:12px;margin-top:8px}.copy{background:#252832;border:1px solid #3b3e49;color:#fff;border-radius:7px;padding:6px 8px;font-size:10px}.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.tool{background:#17181e;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;color:#fff}.tool b{display:block;font-size:12px;margin:7px 0 3px}.tool span{font-size:10px;color:var(--muted)}.list{display:grid;gap:8px}.saved{padding:11px;border:1px solid var(--line);border-radius:9px;background:#101116}.saved b{font-size:12px;display:block}.saved small{font-size:10px;color:var(--muted)}.notice{margin-top:15px;padding:11px;border:1px solid #594523;background:#201a10;color:#e8c98c;border-radius:10px;font-size:10px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#0c0d11f5;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:6}.bottom button{background:none;border:0;color:#a9adba;font-size:9px;display:grid;gap:3px;justify-items:center}.bottom button span{font-size:17px}.bottom button.active{color:#ff6977}.toast{position:fixed;left:50%;bottom:75px;transform:translateX(-50%);background:#282b34;border:1px solid #555b68;padding:9px 13px;border-radius:9px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}.full{grid-column:1/-1}
+@media(min-width:760px){.wrap{padding-top:5px}.hero{padding-top:36px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav{padding-bottom:18px}.bottom{display:none}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">F</div><div>DJ <em>FeroMeN</em><small>AI CONTENT STUDIO</small></div></div>
+  <span class="pill">ÜCRETSİZ · V1</span>
+</header>
+<main class="wrap">
+  <section class="hero"><div class="eyebrow">MOBİL İÇERİK MERKEZİ</div><h1>Fikrini içeriğe dönüştür.</h1><p>YouTube, Shorts ve sosyal medya içeriklerini tek yerden hazırla.</p></section>
+  <nav class="nav" aria-label="Stüdyo menüsü">
+    <button class="active" data-tab="home">⌂ Genel Bakış</button><button data-tab="seo">✎ YouTube SEO</button><button data-tab="ideas">✦ Fikir üret</button><button data-tab="visual">▧ Thumbnail</button><button data-tab="library">▤ Kütüphane</button>
+  </nav>
+  <section class="section active" id="home">
+    <div class="grid">
+      <article class="card"><div class="muted">KAYITLI ÇALIŞMA</div><div class="stat" id="savedCount">0</div><div class="muted">Bu cihazda saklanan taslak</div></article>
+      <article class="card"><div class="muted">ÇALIŞMA MODU</div><div class="stat">Offline</div><div class="muted">Temel araçlar internet olmadan da çalışır</div></article>
+      <article class="card"><div class="muted">SÜRÜM</div><div class="stat">1.0</div><div class="muted">Mobil ilk sürüm</div></article>
+    </div>
+    <div class="tools">
+      <button class="tool" data-go="seo">✎<b>YouTube SEO</b><span>Başlık, açıklama, etiket ve hashtag</span></button>
+      <button class="tool" data-go="ideas">✦<b>İçerik fikirleri</b><span>Arabesk ve remix içerik fikirleri</span></button>
+      <button class="tool" data-go="visual">▧<b>Thumbnail brief</b><span>DJ FeroMeN kapak tasarım promptu</span></button>
+      <button class="tool" data-go="library">▤<b>Kayıtlı taslaklar</b><span>Önceki çalışmalarını aç</span></button>
+    </div>
+    <div class="notice">Bilgi: Bu ilk sürüm yerel şablonlarla çalışır; canlı yapay zekâ, YouTube kanal verisi veya otomatik yayın bağlantısı henüz etkin değildir. Üretilen metinleri yayınlamadan önce kontrol et.</div>
+  </section>
+  <section class="section" id="seo">
+    <article class="card">
+      <h2>YouTube SEO Atölyesi</h2><p class="help">Şarkı bilgilerini gir. Başlık, açıklama, etiket ve hashtag taslağını oluştur.</p>
+      <div class="field"><label for="song">Şarkı adı *</label><input id="song" placeholder="Örn. Geceler (şarkı adı)"></div>
+      <div class="field"><label for="artist">Sanatçı</label><input id="artist" placeholder="Sanatçı adı"></div>
+      <div class="field"><label for="genre">Müzik türü</label><select id="genre"><option>Arabesk Remix</option><option>Damar Arabesk</option><option>Fantazi Müzik</option><option>Deep House</option><option>Phonk</option><option>Hard Techno</option><option>Türkçe Remix</option><option>Diğer</option></select></div>
+      <div class="field"><label for="format">Video formatı</label><select id="format"><option>Full Mix / 16:9</option><option>YouTube Shorts / 9:16</option><option>Lyric Video / 16:9</option></select></div>
+      <div class="field"><label for="keywords">Öne çıkarmak istediğin kelimeler (isteğe bağlı)</label><input id="keywords" placeholder="duygusal remix, yeni arabesk..."></div>
+      <button class="btn" id="generateSeo">SEO paketini oluştur</button>
+      <div id="seoResults"></div>
+      <div class="btnrow"><button class="btn secondary" id="saveSeo">Taslağı kaydet</button><button class="btn secondary" id="clearSeo">Temizle</button></div>
+    </article>
+  </section>
+  <section class="section" id="ideas">
+    <article class="card">
+      <h2>İçerik fikirleri</h2><p class="help">Kanalının müzik çizgisine uygun fikir havuzu.</p>
+      <div class="field"><label for="ideaType">İçerik türü</label><select id="ideaType"><option>Arabesk remix</option><option>Damar / fantazi</option><option>Shorts</option><option>DJ set / mix</option><option>Sanatçı odaklı</option></select></div>
+      <button class="btn" id="makeIdeas">5 fikir üret</button><div id="ideaResults"></div>
+    </article>
+  </section>
+  <section class="section" id="visual">
+    <article class="card">
+      <h2>Thumbnail brief stüdyosu</h2><p class="help">Belirlediğin görsel kimliğe göre tasarım promptu hazırlar.</p>
+      <div class="field"><label for="thumbSong">Şarkı adı</label><input id="thumbSong" placeholder="Şarkı adı"></div>
+      <div class="field"><label for="thumbArtist">Sanatçı / sanatçılar</label><input id="thumbArtist" placeholder="Sanatçı isimleri"></div>
+      <div class="field"><label for="thumbType">Kapak formatı</label><select id="thumbType"><option>16:9 YouTube</option><option>9:16 Shorts</option><option>1:1 Kare kapak</option></select></div>
+      <button class="btn" id="makeThumb">Tasarım promptu oluştur</button><div id="thumbResult"></div>
+    </article>
+  </section>
+  <section class="section" id="library">
+    <article class="card"><h2>Kayıtlı taslaklar</h2><p class="help">Taslaklar sadece bu tarayıcıda saklanır. Tarayıcı verilerini silersen kayıtlar kaybolabilir.</p><div id="savedList" class="list"></div><div class="btnrow"><button class="btn secondary" id="exportData">Yedek olarak indir</button><button class="btn secondary" id="deleteAll">Tüm taslakları sil</button></div></article>
+  </section>
+</main>
+<nav class="bottom" aria-label="Alt menü"><button class="active" data-tab="home"><span>⌂</span>Ana sayfa</button><button data-tab="seo"><span>✎</span>SEO</button><button data-tab="ideas"><span>✦</span>Fikir</button><button data-tab="visual"><span>▧</span>Kapak</button><button data-tab="library"><span>▤</span>Kayıtlar</button></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE="feromen_ai_studio_v1";
+let saved=loadSaved();
+function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||"[]")}catch{return []}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(saved));updateCounts();renderSaved()}
+function updateCounts(){$("savedCount").textContent=saved.length}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(tab){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===tab));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));window.scrollTo({top:0,behavior:"smooth"});if(tab==="library")renderSaved()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function block(title,text){return '<div class="output"><div class="outhead"><span>'+esc(title)+'</span><button class="copy" data-copy="'+encodeURIComponent(text)+'">Kopyala</button></div><div class="outtext">'+esc(text)+'</div></div>'}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy));toast("Panoya kopyalandı")}catch{toast("Kopyalama desteklenmiyor")}});
+function makeSeo(){
+ const song=$("song").value.trim(),artist=$("artist").value.trim(),genre=$("genre").value,format=$("format").value,extra=$("keywords").value.trim();
+ if(!song){toast("Önce şarkı adını yaz");$("song").focus();return null}
+ const title=artist?song+" | "+artist+" - DJ FeroMeN Remix":song+" - DJ FeroMeN Remix";
+ const shortTitle=song+" 🔥 #shorts";
+ const tags=[song,artist,genre,"DJ FeroMeN","DJ FeroMeN Remix","Türkçe remix","arabesk remix","yeni remix","damar müzik","Türkçe müzik","remix 2026",...extra.split(",")].map(x=>x.trim()).filter(Boolean);
+ const unique=[...new Set(tags)];
+ const hashtags=[...new Set(["#DJFeroMeN","#Remix","#"+genre.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]/g,""),"#TürkçeMüzik","#Arabesk",...(extra?extra.split(",").map(x=>"#"+x.trim().replace(/s+/g,"")):[])])].slice(0,12).join(" ");
+ const description=song+" "+(artist?"— "+artist+" ":"")+"| DJ FeroMeN Remix\n\n"+genre+" tarzında hazırlanan yeni remix çalışması. Beğendiysen videoyu beğenmeyi, yorum yapmayı ve kanala abone olmayı unutma.\n\n🎧 DJ FeroMeN\n\n"+hashtags+"\n\nNot: Bu açıklama taslağıdır. Yayınlamadan önce eser sahipliği, remix ve ticari kullanım izinlerini doğrula.";
+ const results=[["Önerilen başlık",title],["Shorts başlığı",shortTitle],["Açıklama",description],["Etiketler",unique.join(", ")],["Hashtagler",hashtags],["Anahtar kelimeler",[song,artist,genre,"DJ FeroMeN remix","Türkçe arabesk remix",extra].filter(Boolean).join(", ")]];
+ $("seoResults").innerHTML=results.map(x=>block(x[0],x[1])).join("");
+ return {kind:"YouTube SEO",title,body:description,tags:unique.join(", "),created:new Date().toISOString(),details:results};
+}
+$("generateSeo").addEventListener("click",makeSeo);
+$("saveSeo").addEventListener("click",()=>{const x=makeSeo();if(!x)return;saved.unshift(x);persist();toast("Taslak bu telefona kaydedildi")});
+$("clearSeo").addEventListener("click",()=>{["song","artist","keywords"].forEach(id=>$(id).value="");$("seoResults").innerHTML="";toast("Form temizlendi")});
+const ideaSets={
+"Arabesk remix":["Güçlü nakaratı öne çıkaran kısa remix teaser'ı","Orijinal ve remix düzenlemesini karşılaştıran video","Dinleyici yorumlarından seçilen en duygusal bölüm","Saz ve yaylıların öne çıktığı enstrümantal bölüm","Yeni remix için 15 saniyelik ön izleme"],
+"Damar / fantazi":["Duygusal vokal geçişi odaklı lyric video","Keman ve piyano ağırlıklı alternatif düzenleme","Nakaratın en vurucu 20 saniyesi","Dinleyicinin şarkı hikâyesini anlattığı yorum videosu","Klasik fantazi sound ile modern beat karşılaştırması"],
+"Shorts":["Şarkının en güçlü 12 saniyesi","Drop öncesi ve sonrası geçiş","Ekranda şarkı sözü ve ritme uyumlu tipografi","Remix öncesi/sonrası ses karşılaştırması","Yorumlarda bir sonraki şarkı için oylama"],
+"DJ set / mix":["Arabesk ve deep house geçişli mini set","Saz melodisi üzerine modern bass düzenlemesi","20 dakikalık tematik remix seçkisi","Bir BPM aralığında kesintisiz mix","Dinleyici isteğiyle hazırlanan mini set"],
+"Sanatçı odaklı":["Bir sanatçının bilinen eserlerinden remix seçkisi","Sanatçının vokal karakterine uygun sound denemesi","Aynı eserin üç farklı remix yaklaşımı","Sanatçı repertuvarından dinleyici oylaması","Eserin orijinal ve yeniden düzenlenmiş versiyonunu anlatan içerik"]
+};
+$("makeIdeas").addEventListener("click",()=>{const type=$("ideaType").value,items=ideaSets[type]||ideaSets["Arabesk remix"];$("ideaResults").innerHTML=items.map((x,i)=>'<div class="output"><div class="outhead"><span>Fikir '+(i+1)+'</span><button class="copy" data-copy="'+encodeURIComponent(x)+'">Kopyala</button></div><div class="outtext">'+esc(x)+'</div></div>').join("")});
+$("makeThumb").addEventListener("click",()=>{
+ const song=$("thumbSong").value.trim()||"[ŞARKI ADI]",artist=$("thumbArtist").value.trim()||"[SANATÇI]",format=$("thumbType").value;
+ const ratio=format.startsWith("16")?"16:9 cinematic YouTube thumbnail":format.startsWith("9")?"9:16 vertical Shorts cover":"1:1 square cover";
+ const prompt="Create a professional "+ratio+" for DJ FeroMeN. Black and vivid red cinematic visual identity, strong red neon frame and subtle red smoke, high contrast, premium music-remix artwork. Artist portrait(s) of "+artist+" placed on the left and right, preserve supplied real faces faithfully and do not invent or alter facial identity. Keep a wide dark central area for a visualizer/logo when layout allows. Put artist names clearly near the top. Put the song title '"+song+"' near the bottom in elegant white lettering, with a red underline/brushstroke and the signature 'DJ FeroMeN Remix'. Clean typography, readable on a phone, balanced composition. No circular audio spectrum, no extra rings, no random text, no watermarks, no city or night-scene clichés.";
+ $("thumbResult").innerHTML=block("Thumbnail tasarım promptu",prompt);
+});
+function renderSaved(){
+ $("savedList").innerHTML=saved.length?saved.map((x,i)=>'<div class="saved"><b>'+esc(x.title||x.kind||"Taslak")+'</b><small>'+new Date(x.created||Date.now()).toLocaleString("tr-TR")+' · '+esc(x.kind||"Çalışma")+'</small><div class="btnrow"><button class="copy" data-copy="'+encodeURIComponent((x.details||[]).map(a=>a[0]+":\n"+a[1]).join("\n\n")||x.body||"")+'">İçeriği kopyala</button><button class="copy" data-delete="'+i+'">Sil</button></div></div>').join(""):'<div class="muted">Henüz kayıtlı taslak yok.</div>';
+ $("savedList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{saved.splice(Number(b.dataset.delete),1);persist();toast("Taslak silindi")}));
+}
+$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dj-feromen-studio-yedek.json";a.click();URL.revokeObjectURL(a.href)});
+$("deleteAll").addEventListener("click",()=>{if(!confirm("Bu telefondaki tüm taslaklar silinsin mi?"))return;saved=[];persist();toast("Taslaklar silindi")});
+updateCounts();renderSaved();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
