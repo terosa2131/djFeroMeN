@@ -95,9 +95,9 @@
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-const STORE="feromen_ai_studio_v1";
+const STORE="feromen_ai_studio_v2";
 let saved=loadSaved();
-function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||"[]")}catch{return []}}
+function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||localStorage.getItem("feromen_ai_studio_v1")||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORE,JSON.stringify(saved));updateCounts();renderSaved()}
 function updateCounts(){$("savedCount").textContent=saved.length}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
@@ -114,7 +114,7 @@ function makeSeo(){
  const shortTitle=song+" 🔥 #shorts";
  const tags=[song,artist,genre,"DJ FeroMeN","DJ FeroMeN Remix","Türkçe remix","arabesk remix","yeni remix","damar müzik","Türkçe müzik","remix 2026",...extra.split(",")].map(x=>x.trim()).filter(Boolean);
  const unique=[...new Set(tags)];
- const hashtags=[...new Set(["#DJFeroMeN","#Remix","#"+genre.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]/g,""),"#TürkçeMüzik","#Arabesk",...(extra?extra.split(",").map(x=>"#"+x.trim().replace(/s+/g,"")):[])])].slice(0,12).join(" ");
+ const hashtags=[...new Set(["#DJFeroMeN","#Remix","#"+genre.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]/g,""),"#TürkçeMüzik","#Arabesk",...(extra?extra.split(",").map(x=>"#"+x.trim().replace(/\\s+/g,"")):[])])].slice(0,12).join(" ");
  const description=song+" "+(artist?"— "+artist+" ":"")+"| DJ FeroMeN Remix\n\n"+genre+" tarzında hazırlanan yeni remix çalışması. Beğendiysen videoyu beğenmeyi, yorum yapmayı ve kanala abone olmayı unutma.\n\n🎧 DJ FeroMeN\n\n"+hashtags+"\n\nNot: Bu açıklama taslağıdır. Yayınlamadan önce eser sahipliği, remix ve ticari kullanım izinlerini doğrula.";
  const results=[["Önerilen başlık",title],["Shorts başlığı",shortTitle],["Açıklama",description],["Etiketler",unique.join(", ")],["Hashtagler",hashtags],["Anahtar kelimeler",[song,artist,genre,"DJ FeroMeN remix","Türkçe arabesk remix",extra].filter(Boolean).join(", ")]];
  $("seoResults").innerHTML=results.map(x=>block(x[0],x[1])).join("");
@@ -144,6 +144,6 @@ function renderSaved(){
 $("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dj-feromen-studio-yedek.json";a.click();URL.revokeObjectURL(a.href)});
 $("deleteAll").addEventListener("click",()=>{if(!confirm("Bu telefondaki tüm taslaklar silinsin mi?"))return;saved=[];persist();toast("Taslaklar silindi")});
 updateCounts();renderSaved();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw-v2.js").catch(()=>{}))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
 </body></html>
