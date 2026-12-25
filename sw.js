@@ -1,4 +1,4 @@
-const CACHE_NAME = "feromen-ai-studio-v1";
+const CACHE_NAME = "feromen-ai-studio-v2";
 const ASSETS = ["./ai-studio.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
