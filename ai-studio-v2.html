@@ -15,6 +15,8 @@
 @media(max-width:420px){.grid{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}.card{padding:13px}}
 
 .resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.resource{background:#101116;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}.resource h3{font-size:13px;margin:0}.resource p{font-size:10px;color:var(--muted);margin:0;line-height:1.55}.resource .state{font-size:9px;color:#e8c98c}.resource a{font-size:10px;font-weight:800;color:#ff7582;text-decoration:none;margin-top:auto;padding-top:5px}.resource a:hover{text-decoration:underline}.resource .cost{font-size:9px;color:#9eddbd}.tool-intro{margin-bottom:13px;color:var(--muted);font-size:11px;line-height:1.65}.network-pill{display:inline-flex;align-items:center;gap:6px;font-size:9px;color:#aab0bc}.network-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#52d6a0}.network-pill.offline:before{background:#e8b85d}@media(max-width:420px){.resource-grid{grid-template-columns:1fr}.bottom button{font-size:8px}.bottom button span{font-size:15px}}
+
+.live-grid{display:grid;grid-template-columns:1fr;gap:12px}.live-card{background:#111217;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}.live-card h3{margin:0 0 8px;font-size:16px}.live-card p,.fine{font-size:11px;color:var(--muted);line-height:1.6}.live-card input,.live-card textarea,.live-card select{width:100%;background:#090a0e;color:var(--text);border:1px solid #383b45;border-radius:10px;padding:12px;margin:5px 0 12px}.live-card textarea{min-height:100px;resize:vertical}.live-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090a0e;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;line-height:1.6;margin-top:10px;min-height:30px}.live-status{font-size:11px;color:#9eddbd;margin-top:8px}.live-status.warn{color:#e8c98c}.live-actions{display:flex;gap:8px;flex-wrap:wrap}.live-actions .btn{flex:1;min-width:130px}.live-video{width:100%;max-height:260px;background:#050506;border-radius:12px;margin-top:10px}.live-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.live-kpi div{background:#090a0e;border:1px solid var(--line);border-radius:10px;padding:10px}.live-kpi b{display:block;font-size:19px}.live-kpi small{font-size:9px;color:var(--muted)}@media(min-width:700px){.live-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -25,7 +27,7 @@
 <main class="wrap">
   <section class="hero"><div class="eyebrow">MOBİL İÇERİK MERKEZİ</div><h1>Fikrini içeriğe dönüştür.</h1><p>YouTube, Shorts ve sosyal medya içeriklerini tek yerden hazırla.</p></section>
   <nav class="nav" aria-label="Stüdyo menüsü">
-    <button class="active" data-tab="home">⌂ Genel Bakış</button><button data-tab="seo">✎ YouTube SEO</button><button data-tab="ideas">✦ Fikir üret</button><button data-tab="visual">▧ Thumbnail</button><button data-tab="tools">⚙ Açık Kaynak Araçlar</button><button data-tab="library">▤ Kütüphane</button>
+    <button class="active" data-tab="home">⌂ Genel Bakış</button><button data-tab="seo">✎ YouTube SEO</button><button data-tab="ideas">✦ Fikir üret</button><button data-tab="visual">▧ Thumbnail</button><button data-tab="tools">⚙ Açık Kaynak Araçlar</button><button data-tab="ai-live">✦ Canlı AI</button><button data-tab="youtube-live">▶ YouTube</button><button data-tab="render-live">▣ Video Render</button><button data-tab="library">▤ Kütüphane</button>
   </nav>
   <section class="section active" id="home">
     <div class="grid">
@@ -87,11 +89,64 @@
       <div class="notice">Güvenlik: APK dosyalarını yalnızca yukarıdaki resmî GitHub Releases sayfalarından indir. Şifre veya API anahtarını bu statik panele yazma. Üçüncü taraf araçların lisansları ve model lisansları farklı olabilir.</div>
     </article>
   </section>
+
+  <section class="section" id="ai-live">
+    <article class="card full">
+      <h2>Canlı Yapay Zekâ</h2>
+      <p class="help">Gemini 3.8 Flash ile gerçek API üzerinden metin üret. Ücretsiz kullanım Google AI Studio'nun hesap/model kotalarına bağlıdır.</p>
+      <div class="live-card">
+        <label for="geminiKey">Gemini API anahtarı</label>
+        <input id="geminiKey" type="password" autocomplete="off" placeholder="Google AI Studio API key">
+        <div class="fine">Anahtar yalnızca bu sekmenin sessionStorage alanında tutulur; GitHub dosyalarına yazılmaz. Tarayıcıdan doğrudan API çağrısı yapıldığı için bu, sunucu kasası kadar güvenli değildir. Paylaşılan cihazda kullanma.</div>
+        <label for="aiTask">Ne hazırlayalım?</label>
+        <select id="aiTask"><option>DJ FeroMeN için YouTube SEO paketi</option><option>Arabesk remix içerik stratejisi</option><option>Video açıklaması ve hashtag</option><option>Thumbnail görsel üretim promptu</option><option>Şarkı için sosyal medya kampanyası</option><option>Serbest istek</option></select>
+        <textarea id="aiPrompt" placeholder="Şarkı adı, sanatçı, tür ve istediğin sonucu yaz..."></textarea>
+        <div class="live-actions"><button class="btn" id="runGemini">Gemini ile üret</button><button class="btn secondary" id="clearGemini">Anahtarı temizle</button></div>
+        <div class="live-status" id="geminiStatus">Bağlantı kurulmadı · API anahtarı bekleniyor.</div>
+        <div class="live-result" id="geminiResult">AI yanıtı burada görünecek.</div>
+      </div>
+    </article>
+  </section>
+  <section class="section" id="youtube-live">
+    <article class="card full">
+      <h2>YouTube Kanal Bağlantısı</h2>
+      <p class="help">Google OAuth ile yalnızca görüntüleme izni iste. Kanal istatistikleri ve son 28 günlük Analytics raporu.</p>
+      <div class="live-card">
+        <label for="googleClientId">Google OAuth Web Client ID</label>
+        <input id="googleClientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com">
+        <div class="fine">Bu alan gizli değildir. Google Cloud Console'da YouTube Data API v3 ve YouTube Analytics API etkin olmalı; OAuth Web Client içinde bu sitenin JavaScript origin'i izinli olmalı.</div>
+        <div class="live-actions"><button class="btn" id="connectYoutube">Google ile bağlan</button><button class="btn secondary" id="disconnectYoutube">Bağlantıyı kes</button></div>
+        <div class="live-status" id="youtubeStatus">Bağlı değil.</div>
+        <div class="live-result" id="youtubeChannel">Kanal bilgisi burada görünecek.</div>
+        <div class="live-kpi" id="youtubeKpis"></div>
+        <div class="live-result" id="youtubeAnalytics">Analytics raporu henüz alınmadı.</div>
+      </div>
+    </article>
+  </section>
+  <section class="section" id="render-live">
+    <article class="card full">
+      <h2>Mobil Video Render</h2>
+      <p class="help">Telefonundaki ses ve görselden basit DJ visualizer videosu oluşturur. Render cihazında yapılır; çıktı WebM formatındadır.</p>
+      <div class="live-card">
+        <label for="renderTitle">Video başlığı</label><input id="renderTitle" placeholder="Şarkı adı">
+        <label for="renderArtist">Sanatçı / imza</label><input id="renderArtist" value="DJ FeroMeN Remix">
+        <label for="renderAudio">Ses dosyası (MP3 / WAV / M4A)</label><input id="renderAudio" type="file" accept="audio/*">
+        <label for="renderImage">Arka plan görseli (isteğe bağlı)</label><input id="renderImage" type="file" accept="image/*">
+        <label for="renderRatio">Video formatı</label><select id="renderRatio"><option value="1280x720">16:9 YouTube</option><option value="720x1280">9:16 Shorts</option><option value="1080x1080">1:1 Kare</option></select>
+        <canvas id="renderCanvas" class="live-video" width="1280" height="720"></canvas>
+        <audio id="renderAudioPreview" controls style="width:100%;margin-top:10px"></audio>
+        <div class="live-actions"><button class="btn" id="startRender">Render başlat</button><button class="btn secondary" id="stopRender" disabled>Durdur</button></div>
+        <div class="live-status" id="renderStatus">Ses dosyası seç, ardından render başlat.</div>
+        <a id="renderDownload" class="btn secondary" hidden download="dj-feromen-render.webm">Videoyu indir</a>
+        <div class="fine">Not: Bu ilk render motoru gerçek ses + animasyonlu görseli WebM olarak kaydeder. Uzun videolar telefonun belleğini ve pilini zorlayabilir. Ekranı açık tut. MP4 dışa aktarma ve çok katmanlı kurgu henüz yok.</div>
+      </div>
+    </article>
+  </section>
   <section class="section" id="library">
     <article class="card"><h2>Kayıtlı taslaklar</h2><p class="help">Taslaklar sadece bu tarayıcıda saklanır. Tarayıcı verilerini silersen kayıtlar kaybolabilir.</p><div id="savedList" class="list"></div><div class="btnrow"><button class="btn secondary" id="exportData">Yedek olarak indir</button><button class="btn secondary" id="deleteAll">Tüm taslakları sil</button></div></article>
   </section>
 </main>
-<nav class="bottom" aria-label="Alt menü"><button class="active" data-tab="home"><span>⌂</span>Ana sayfa</button><button data-tab="seo"><span>✎</span>SEO</button><button data-tab="ideas"><span>✦</span>Fikir</button><button data-tab="visual"><span>▧</span>Kapak</button><button data-tab="tools"><span>⚙</span>Araçlar</button><button data-tab="library"><span>▤</span>Kayıtlar</button></nav>
+<nav class="bottom" aria-label="Alt menü"><button class="active" data-tab="home"><span>⌂</span>Ana sayfa</button><button data-tab="seo"><span>✎</span>SEO</button><button data-tab="ideas"><span>✦</span>Fikir</button><button data-tab="visual"><span>▧</span>Kapak</button><button data-tab="tools"><span>⚙</span>Araçlar</button><button data-tab="ai-live"><span>✦</span>AI</button><button data-tab="youtube-live"><span>▶</span>YouTube</button><button data-tab="render-live"><span>▣</span>Render</button><button data-tab="library"><span>▤</span>Kayıtlar</button></nav>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -143,6 +198,101 @@ function renderSaved(){
 }
 $("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dj-feromen-studio-yedek.json";a.click();URL.revokeObjectURL(a.href)});
 $("deleteAll").addEventListener("click",()=>{if(!confirm("Bu telefondaki tüm taslaklar silinsin mi?"))return;saved=[];persist();toast("Taslaklar silindi")});
+
+/* Live AI: key is kept for this tab only, never committed to GitHub. */
+const GEMINI_MODEL="gemini-3.8-flash";
+$("geminiKey").value=sessionStorage.getItem("feromen_gemini_key")||"";
+$("geminiKey").addEventListener("input",()=>{if($("geminiKey").value)sessionStorage.setItem("feromen_gemini_key",$("geminiKey").value);else sessionStorage.removeItem("feromen_gemini_key")});
+$("clearGemini").addEventListener("click",()=>{sessionStorage.removeItem("feromen_gemini_key");$("geminiKey").value="";$("geminiStatus").textContent="Anahtar bu sekmeden temizlendi."});
+$("runGemini").addEventListener("click",async()=>{
+ const key=$("geminiKey").value.trim(),task=$("aiTask").value,prompt=$("aiPrompt").value.trim();
+ if(!key){$("geminiStatus").textContent="Önce Google AI Studio API anahtarını gir.";return}
+ if(!prompt){$("geminiStatus").textContent="İsteğini yaz.";return}
+ const b=$("runGemini");b.disabled=true;$("geminiStatus").textContent="Gemini yanıtı bekleniyor...";
+ try{
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({model:GEMINI_MODEL,input:"Sen DJ FeroMeN AI Studio içerik asistanısın. Türkçe, uygulanabilir ve özgün cevap ver. Şarkı telif hakkı veya izinleri hakkında kesin olmayan iddialar üretme. Görev: "+task+"\nKullanıcı isteği: "+prompt})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error?.message||"HTTP "+res.status);
+  const output=(data.steps||[]).filter(x=>x.type==="model_output").flatMap(x=>x.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
+  $("geminiResult").textContent=output||data.output_text||JSON.stringify(data);
+  $("geminiStatus").textContent="Yanıt alındı · "+(data.model||GEMINI_MODEL);
+ }catch(e){$("geminiStatus").textContent="Bağlantı hatası: "+e.message}
+ finally{b.disabled=false}
+});
+/* YouTube OAuth: read-only scopes; access token is memory-only. */
+let ytToken=null,ytTokenClient=null;
+const YT_SCOPES="https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly";
+function loadGoogleIdentity(){return new Promise((resolve,reject)=>{if(window.google?.accounts?.oauth2)return resolve();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=resolve;s.onerror=()=>reject(new Error("Google Identity script yüklenemedi"));document.head.appendChild(s)})}
+$("connectYoutube").addEventListener("click",async()=>{
+ const clientId=$("googleClientId").value.trim();
+ if(!clientId){$("youtubeStatus").textContent="Önce Google OAuth Client ID gir.";return}
+ $("youtubeStatus").textContent="Google bağlantısı hazırlanıyor...";
+ try{
+  await loadGoogleIdentity();
+  ytTokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:YT_SCOPES,callback:async response=>{
+   if(response.error){$("youtubeStatus").textContent="Google yetkilendirme hatası: "+response.error;return}
+   ytToken=response.access_token;$("youtubeStatus").textContent="Google hesabı bağlandı. Kanal bilgisi alınıyor...";
+   await loadYoutubeChannel();
+  }});
+  ytTokenClient.requestAccessToken({prompt:"consent"});
+ }catch(e){$("youtubeStatus").textContent=e.message}
+});
+async function ytFetch(url){const r=await fetch(url,{headers:{Authorization:"Bearer "+ytToken}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"YouTube API HTTP "+r.status);return j}
+async function loadYoutubeChannel(){
+ try{
+  const ch=await ytFetch("https://youtube.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true");
+  if(!ch.items?.length)throw new Error("Bu Google hesabında erişilebilir YouTube kanalı bulunamadı.");
+  const c=ch.items[0],s=c.statistics||{};
+  $("youtubeChannel").textContent=c.snippet.title+"\nKanal ID: "+c.id+"\nAbone: "+(s.subscriberCount||"gizli")+" · Toplam görüntülenme: "+(s.viewCount||"—")+" · Video: "+(s.videoCount||"—");
+  $("youtubeKpis").innerHTML='<div><b>'+Number(s.subscriberCount||0).toLocaleString("tr-TR")+'</b><small>Abone</small></div><div><b>'+Number(s.viewCount||0).toLocaleString("tr-TR")+'</b><small>Toplam görüntülenme</small></div><div><b>'+Number(s.videoCount||0).toLocaleString("tr-TR")+'</b><small>Video</small></div>';
+  const end=new Date();end.setDate(end.getDate()-2);const start=new Date(end);start.setDate(start.getDate()-27);
+  const fmt=d=>d.toISOString().slice(0,10);
+  const url="https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&startDate="+fmt(start)+"&endDate="+fmt(end)+"&metrics=views%2CestimatedMinutesWatched%2CsubscribersGained";
+  const report=await ytFetch(url);
+  $("youtubeAnalytics").textContent="Son 28 günlük rapor (veri gecikmesi için son 2 gün hariç):\n"+(report.columnHeaders||[]).map(x=>x.name).join(" · ")+"\n"+(report.rows?.[0]||["Veri bulunamadı"]).join(" · ");
+  $("youtubeStatus").textContent="Bağlandı · kanal ve Analytics verileri alındı.";
+ }catch(e){$("youtubeStatus").textContent="YouTube veri hatası: "+e.message}
+}
+$("disconnectYoutube").addEventListener("click",()=>{if(ytToken){google?.accounts?.oauth2?.revoke(ytToken,()=>{});}ytToken=null;ytTokenClient=null;$("youtubeStatus").textContent="Bağlantı kesildi.";$("youtubeChannel").textContent="Kanal bilgisi burada görünecek.";$("youtubeKpis").innerHTML="";$("youtubeAnalytics").textContent="Analytics raporu henüz alınmadı."});
+/* Browser-side visualizer renderer: WebM/MediaRecorder, no server costs. */
+let renderRecorder=null,renderChunks=[],renderAnim=0,renderAudioUrl=null,renderImage=null,renderStart=0;
+const rc=$("renderCanvas"),ctx=rc.getContext("2d");
+$("renderRatio").addEventListener("change",()=>{const [w,h]=$("renderRatio").value.split("x").map(Number);rc.width=w;rc.height=h;drawRenderFrame()});
+$("renderAudio").addEventListener("change",()=>{const file=$("renderAudio").files[0];if(!file)return;if(renderAudioUrl)URL.revokeObjectURL(renderAudioUrl);renderAudioUrl=URL.createObjectURL(file);$("renderAudioPreview").src=renderAudioUrl;$("renderStatus").textContent="Ses yüklendi: "+file.name});
+$("renderImage").addEventListener("change",()=>{const file=$("renderImage").files[0];if(!file){renderImage=null;return}const im=new Image();im.onload=()=>{renderImage=im;drawRenderFrame()};im.src=URL.createObjectURL(file)});
+function drawRenderFrame(){
+ const w=rc.width,h=rc.height,t=(performance.now()-renderStart)/1000;
+ ctx.fillStyle="#09090d";ctx.fillRect(0,0,w,h);
+ if(renderImage){const scale=Math.max(w/renderImage.width,h/renderImage.height),iw=renderImage.width*scale,ih=renderImage.height*scale;ctx.globalAlpha=.55;ctx.drawImage(renderImage,(w-iw)/2,(h-ih)/2,iw,ih);ctx.globalAlpha=1}
+ const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,"rgba(90,0,20,.55)");grad.addColorStop(1,"rgba(5,5,8,.85)");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle="#ef3048";ctx.lineWidth=Math.max(3,w*.004);ctx.strokeRect(w*.025,h*.04,w*.95,h*.92);
+ const title=$("renderTitle").value||"DJ FeroMeN";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold "+Math.floor(w*.052)+"px system-ui";ctx.fillText(title.slice(0,45),w/2,h*.42,w*.84);
+ ctx.fillStyle="#f34b60";ctx.font="bold "+Math.floor(w*.026)+"px system-ui";ctx.fillText($("renderArtist").value||"DJ FeroMeN Remix",w/2,h*.51,w*.84);
+ ctx.strokeStyle="#ff5269";ctx.lineWidth=Math.max(2,w*.003);ctx.beginPath();for(let x=0;x<=w;x+=Math.max(4,w/240)){const y=h*.68+Math.sin(x*.035+t*5)*Math.cos(x*.009-t*2)*h*.045; if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
+ ctx.fillStyle="#bbb";ctx.font=Math.floor(w*.014)+"px system-ui";ctx.fillText("DJ FeroMeN",w/2,h*.88);
+}
+function renderLoop(){drawRenderFrame();renderAnim=requestAnimationFrame(renderLoop)}
+drawRenderFrame();
+$("startRender").addEventListener("click",async()=>{
+ const file=$("renderAudio").files[0],audio=$("renderAudioPreview");
+ if(!file){$("renderStatus").textContent="Önce ses dosyası seç.";return}
+ if(!window.MediaRecorder||!rc.captureStream){$("renderStatus").textContent="Bu tarayıcı video kaydını desteklemiyor.";return}
+ try{
+  await audio.play();
+  const canvasStream=rc.captureStream(30);
+  let audioStream=audio.captureStream?audio.captureStream():null;
+  if(!audioStream?.getAudioTracks().length)throw new Error("Tarayıcı ses akışını kayda aktaramadı. Chrome ile yeniden dene.");
+  const stream=new MediaStream([...canvasStream.getVideoTracks(),...audioStream.getAudioTracks()]);
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!mime)throw new Error("Bu cihazda WebM kayıt formatı desteklenmiyor.");
+  renderChunks=[];renderStart=performance.now();renderLoop();
+  renderRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
+  renderRecorder.ondataavailable=e=>{if(e.data.size)renderChunks.push(e.data)};
+  renderRecorder.onstop=()=>{cancelAnimationFrame(renderAnim);const blob=new Blob(renderChunks,{type:mime});const url=URL.createObjectURL(blob);const a=$("renderDownload");a.href=url;a.hidden=false;a.download="dj-feromen-"+Date.now()+".webm";$("renderStatus").textContent="Render tamamlandı · "+(blob.size/1024/1024).toFixed(1)+" MB · WebM";stream.getTracks().forEach(t=>t.stop())};
+  renderRecorder.start(1000);$("startRender").disabled=true;$("stopRender").disabled=false;$("renderStatus").textContent="Render çalışıyor. Ses bitince otomatik durur.";audio.onended=()=>{if(renderRecorder?.state==="recording")renderRecorder.stop();$("startRender").disabled=false;$("stopRender").disabled=true};
+ }catch(e){$("renderStatus").textContent="Render başlatılamadı: "+e.message;$("startRender").disabled=false}
+});
+$("stopRender").addEventListener("click",()=>{if(renderRecorder?.state==="recording")renderRecorder.stop();$("renderAudioPreview").pause();$("startRender").disabled=false;$("stopRender").disabled=true});
+
 updateCounts();renderSaved();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
