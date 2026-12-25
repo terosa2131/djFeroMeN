@@ -1,0 +1,12 @@
+{
+  "name": "DJ FeroMeN AI Studio",
+  "short_name": "FeroMeN Studio",
+  "description": "DJ FeroMeN mobil içerik üretim stüdyosu V2",
+  "lang": "tr-TR",
+  "start_url": "./ai-studio-v2.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090c",
+  "theme_color": "#09090c",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
