@@ -1,0 +1,83 @@
+{
+  "name": "FEROMEN AI HUB - Brief Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feromen-brief",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0001-4000-8000-000000000001",
+      "name": "Brief Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "feromen-brief"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\\nconst allowedChannels = ['DJ FeroMeN', 'AURELIX SOUND', 'C34 AI MUSIC', 'VEXORA CARS'];\\nconst channel = String(body.channel ?? '').trim();\\nconst project = String(body.project ?? '').trim();\\nconst contentType = String(body.contentType ?? '').trim();\\nconst notes = String(body.notes ?? '').trim();\\nif (!allowedChannels.includes(channel)) throw new Error('Geçersiz kanal.');\\nif (!project) throw new Error('Proje adı boş olamaz.');\\nreturn [{ json: { ok: true, receivedAt: new Date().toISOString(), brief: { channel, project, contentType, notes }, nextStep: 'Brief alındı. Üretim servisleri henüz bağlanmadı.' } }];"
+      },
+      "id": "1a2b3c4d-0002-4000-8000-000000000002",
+      "name": "Validate and Normalize Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1a2b3c4d-0003-4000-8000-000000000003",
+      "name": "Return Confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Brief Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Normalize Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Normalize Brief": {
+      "main": [
+        [
+          {
+            "node": "Return Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "staticData": null,
+  "tags": []
+}
