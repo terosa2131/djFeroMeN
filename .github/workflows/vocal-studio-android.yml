@@ -58,15 +58,13 @@ jobs:
                   updated = text.replace("Demixr", "DJ FeroMeN Vocal Studio")
                   if updated != text:
                       path.write_text(updated, encoding="utf-8")
-          # The upstream final model test assumes a macOS host. For this Android
-          # build, assert the Android model URL instead of the macOS CoreML URL.
+          # The upstream final model test assumes a macOS host. Assert Android's
+          # .pte URL instead, because this workflow builds and tests on Linux.
           model_test = Path("test/model_test.dart")
           source = model_test.read_text(encoding="utf-8")
           start = source.index("    test(\n      'GPU model resolves the Apple .pte on this host (macOS test runner)',")
           end = source.index("\n    );", start) + len("\n    );")
-          replacement = """    test('GPU model exposes the Android .pte download URL', () {
-          expect(Models.htdemucs.androidUrl, endsWith('.pte'));
-        });"""
+          replacement = "    test('GPU model exposes the Android .pte download URL', () {\n      expect(Models.htdemucs.androidUrl, endsWith('.pte'));\n    });"
           model_test.write_text(source[:start] + replacement + source[end:], encoding="utf-8")
           PY
       - name: Install dependencies and generate launcher assets
