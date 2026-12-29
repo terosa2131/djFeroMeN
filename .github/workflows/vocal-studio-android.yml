@@ -52,11 +52,12 @@ jobs:
           sed -i 's/package com.demixr.demixr_app/package com.djferomen.vocalstudio/' android/app/src/main/kotlin/com/demixr/demixr_app/MainActivity.kt
           python3 - <<'PY'
           from pathlib import Path
-          for path in Path("lib").rglob("*.dart"):
-              text = path.read_text(encoding="utf-8")
-              updated = text.replace("Demixr", "DJ FeroMeN Vocal Studio")
-              if updated != text:
-                  path.write_text(updated, encoding="utf-8")
+          for root in ("lib", "test"):
+              for path in Path(root).rglob("*.dart"):
+                  text = path.read_text(encoding="utf-8")
+                  updated = text.replace("Demixr", "DJ FeroMeN Vocal Studio")
+                  if updated != text:
+                      path.write_text(updated, encoding="utf-8")
           PY
       - name: Install dependencies and generate launcher assets
         working-directory: app
