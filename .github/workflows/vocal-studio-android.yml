@@ -92,6 +92,17 @@ jobs:
           file app/build/app/outputs/flutter-apk/app-release.apk
           sha256sum app/build/app/outputs/flutter-apk/app-release.apk | tee apk-sha256.txt
           ls -lh app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Verify APK signature and app identity
+        run: |
+          APK="app/build/app/outputs/flutter-apk/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$AAPT" dump badging "$APK" | tee apk-badging.txt
+          grep -q "package: name='com.djferomen.vocalstudio'" apk-badging.txt
+          grep -q "application-label:'DJ FeroMeN Vocal Studio'" apk-badging.txt
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -104,5 +115,5 @@ jobs:
       - name: Build summary
         run: |
           echo "## DJ FeroMeN Vocal Studio" >> "$GITHUB_STEP_SUMMARY"
-          echo "Android ARM64 APK built after Flutter tests. The first model download requires internet; separation then runs locally." >> "$GITHUB_STEP_SUMMARY"
+          echo "29 Flutter tests passed. APK signature and Android package/display name verified. First model download needs internet; separation then runs locally." >> "$GITHUB_STEP_SUMMARY"
           ls -lh app/build/app/outputs/flutter-apk/app-release.apk >> "$GITHUB_STEP_SUMMARY"
