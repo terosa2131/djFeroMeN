@@ -4,6 +4,7 @@ on:
     paths:
       - ".github/workflows/vocal-studio-android.yml"
       - "vocal-studio/**"
+      - "icon.svg"
     branches: [main]
   workflow_dispatch:
 
@@ -12,13 +13,13 @@ permissions:
 
 jobs:
   build-android:
-    name: Build offline vocal separator for Android
+    name: Build and test DJ FeroMeN Vocal Studio
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - name: Checkout DJ FeroMeN project
         uses: actions/checkout@v4
-      - name: Checkout Demixr source (MIT)
+      - name: Checkout pinned Demixr source (MIT)
         uses: actions/checkout@v4
         with:
           repository: demixr/demixr-app
@@ -35,15 +36,37 @@ jobs:
           flutter-version: "3.44.2"
           channel: stable
           cache: true
-      - name: Brand Android app
+      - name: Prepare brand assets and Android identity
         working-directory: app
         run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p assets/images
+          curl -fsSL https://raw.githubusercontent.com/terosa2131/djFeroMeN/main/icon.svg -o /tmp/feromen-icon.svg
+          rsvg-convert -w 512 -h 512 /tmp/feromen-icon.svg > assets/images/logo_android.png
+          cp assets/images/logo_android.png assets/images/logo_ios.png
+          cp assets/images/logo_android.png assets/images/splash_logo.png
           sed -i 's/android:label="Demixr"/android:label="DJ FeroMeN Vocal Studio"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/namespace = "com.demixr.demixr_app"/namespace = "com.djferomen.vocalstudio"/' android/app/build.gradle
           sed -i 's/applicationId = "com.demixr.demixr_app"/applicationId = "com.djferomen.vocalstudio"/' android/app/build.gradle
-      - name: Install dependencies
+          sed -i 's/package com.demixr.demixr_app/package com.djferomen.vocalstudio/' android/app/src/main/kotlin/com/demixr/demixr_app/MainActivity.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in Path("lib").rglob("*.dart"):
+              text = path.read_text(encoding="utf-8")
+              updated = text.replace("Demixr", "DJ FeroMeN Vocal Studio")
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+          PY
+      - name: Install dependencies and generate launcher assets
         working-directory: app
-        run: flutter pub get
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+      - name: Run unit and widget tests
+        working-directory: app
+        run: flutter test --no-pub
       - name: Build release APK (ARM64)
         working-directory: app
         run: |
@@ -54,15 +77,23 @@ jobs:
             echo "Build retry $n"
             sleep 20
           done
+      - name: Verify APK exists and report size
+        run: |
+          test -s app/build/app/outputs/flutter-apk/app-release.apk
+          file app/build/app/outputs/flutter-apk/app-release.apk
+          sha256sum app/build/app/outputs/flutter-apk/app-release.apk | tee apk-sha256.txt
+          ls -lh app/build/app/outputs/flutter-apk/app-release.apk
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: DJ-FeroMeN-Vocal-Studio-Android-APK
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            app/build/app/outputs/flutter-apk/app-release.apk
+            apk-sha256.txt
           if-no-files-found: error
           retention-days: 30
       - name: Build summary
         run: |
           echo "## DJ FeroMeN Vocal Studio" >> "$GITHUB_STEP_SUMMARY"
-          echo "APK build completed. Download the APK from this workflow's Artifacts section." >> "$GITHUB_STEP_SUMMARY"
+          echo "Android ARM64 APK built after Flutter tests. The first model download requires internet; separation then runs locally." >> "$GITHUB_STEP_SUMMARY"
           ls -lh app/build/app/outputs/flutter-apk/app-release.apk >> "$GITHUB_STEP_SUMMARY"
